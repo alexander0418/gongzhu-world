@@ -14,15 +14,17 @@
 - Symphony No. 9 "From the New World" Op. 95, II. Largo — Antonín Dvořák，Musopen 錄音（Public Domain）：一般遊戲畫面、選單與抽卡同一首，開關選單音樂延續不斷、淡入淡出。遊戲版取前段並做淡入淡出 loop。
   來源：https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_symphony_no._9_in_e_minor_'from_the_new_world',_op._95_-_ii._largo.ogg
 
-## 開車歌單 8 首（車內播放器可切上一首／下一首，播完自動下一首）
+## 開車歌單 9 首（車內播放器可切上一首／下一首，播完自動下一首）
 
-1. Kpop Dance — Superrichmimi
-2. Aashayein — Superrichmimi：https://freemusicarchive.org/music/superrichmimi/single/aashayein/
-3. +82KOREA — Superrichmimi：https://freemusicarchive.org/music/superrichmimi/single/82korea/
-4. 갑질하지마 — Lao Ban：https://freemusicarchive.org/music/lao-ban/single/-27/
-5. Shake 'Em Off — SUPERARE：https://freemusicarchive.org/music/superare/sacred/shake-em-off/
-6. VVS — SUPERARE：https://freemusicarchive.org/music/superare/unearthly/vvs/
-7. Lost In The Rythm — HoliznaCC0：https://freemusicarchive.org/music/holiznacc0/lost/lost-in-the-rythm/
-8. No Kings Hip Hop EDM — Lopkerjo：https://freemusicarchive.org/music/john-lopker/no-kings/no-kings-hip-hop-edm/
+1. Kpop Dance — Superrichmimi（CC0，Free Music Archive）
+2. 告訴我 — 使用者 Suno 作品
+3. Stay With Me Tonight — 使用者 Suno 作品
+4. Untitled — 使用者 Suno 作品
+5. Jingle Bells — 使用者 Suno 作品
+6. また今度 — 使用者 Suno 作品
+7. Honey on the Wound — 使用者 Suno 作品
+8. Midnight Good-Bye — 使用者 Suno 作品
+9. Lose You Slow — 使用者 Suno 作品
 
-授權原文：https://creativecommons.org/publicdomain/zero/1.0/
+Suno 作品由使用者提供音訊連結，轉為 128kbps MP3 嵌入遊戲。
+授權原文（CC0）：https://creativecommons.org/publicdomain/zero/1.0/
