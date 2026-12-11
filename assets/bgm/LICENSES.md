@@ -8,7 +8,11 @@
 - Pantheon — HoliznaCC0《PHONK - AURA FARMING》：Boss 進場特寫後播放，戰鬥結束停止，一般情況不播。
   專輯頁：https://freemusicarchive.org/music/holiznacc0/phonk-aura-farming
 - ONLY HUMAN — HoliznaCC0（同專輯）：魅魔酒屋輕聲播放。
-- Phonk ish — HoliznaCC0（同專輯）：抽卡／選單輕聲播放。
+
+## 選單／抽卡（高雅古典，輕聲播放）
+
+- Goldberg Variations BWV 988: Aria — J.S. Bach，Kimiko Ishizaka 演奏（Open Goldberg Variations，CC0 1.0）：選單與抽卡輕聲播放。
+  來源：https://commons.wikimedia.org/wiki/File:Goldberg_Variations_01_Aria.ogg
 
 ## 開車歌單 8 首（車內播放器可切上一首／下一首，播完自動下一首）
 
