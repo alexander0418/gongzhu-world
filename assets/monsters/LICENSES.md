@@ -17,3 +17,5 @@
 
 ## NPC
 小魅魔・莉莉絲（魅惑小惡魔少女，哥布林替代候選 1）：魅魔酒屋陪酒 NPC。
+星球射手・小紅（Female Basketball Player，紅色球衣，候選 2）：星球籃球場定點挑戰 NPC。
+來源 https://mint.gg/free-3d-models/female-basketball-player ，CC0 1.0，2026-12-12 查證。
