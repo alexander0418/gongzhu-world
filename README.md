@@ -68,3 +68,14 @@ GitHub 版帳號存在裝置瀏覽器，換裝置用匯出 / 匯入存檔碼；�
 
 - 手機：虛擬搖桿移動，按鈕攻擊、技能、大招、跳躍滑翔、翻滾
 - 電腦：WASD 移動，E 開選單，F 互動，Esc 關選單
+
+## 免費網站是什麼
+
+這個遊戲放在 **GitHub Pages**，這是 GitHub 提供的免費靜態網站服務：
+
+- 把遊戲檔案（index.html 等）放在 GitHub 倉庫 `alexander0418/gongzhu-world`
+- 在倉庫 Settings → Pages 開啟，GitHub 會給一個免費網址：https://alexander0418.github.io/gongzhu-world/
+- 不用買伺服器、不用買網域，手機電腦打開網址就能玩
+- 每次更新遊戲，把新版檔案推到倉庫 main 分支，等幾分鐘 Pages 自動更新，玩家關掉舊分頁重開就是新版
+- 限制：GitHub Pages 只能放靜態網頁（HTML / CSS / JavaScript），不能跑伺服器程式，所以 GitHub 版帳號存在裝置瀏覽器，不能真聯機；要雲端帳號和伺服器功能要用雲端版
+- 免費素材網站：Mint（CC0 3D 模型）、itch.io（CC0 動漫女法師）、Free Music Archive（CC0 音樂），全部逐項查授權才使用
