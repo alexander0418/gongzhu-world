@@ -71,3 +71,5 @@ img.gz-char-portrait{user-select:none;-webkit-user-drag:none}
 .drive-music button{width:2rem;height:2rem;border-radius:9999px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:900}
 .drive-music button:active{transform:scale(.92)}
 .drive-music-name{font-size:11.5px;font-weight:900;color:#ffd6ec;white-space:nowrap}
+
+@keyframes gz-charge{from{transform:scaleX(0)}to{transform:scaleX(1)}}
