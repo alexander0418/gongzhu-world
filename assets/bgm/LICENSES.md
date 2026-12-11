@@ -9,10 +9,10 @@
   專輯頁：https://freemusicarchive.org/music/holiznacc0/phonk-aura-farming
 - ONLY HUMAN — HoliznaCC0（同專輯）：魅魔酒屋輕聲播放。
 
-## 選單／抽卡（高雅古典，輕聲播放）
+## 一般畫面／選單／抽卡（高雅古典交響樂，同一首延續播放）
 
-- Goldberg Variations BWV 988: Aria — J.S. Bach，Kimiko Ishizaka 演奏（Open Goldberg Variations，CC0 1.0）：選單與抽卡輕聲播放。
-  來源：https://commons.wikimedia.org/wiki/File:Goldberg_Variations_01_Aria.ogg
+- Symphony No. 9 "From the New World" Op. 95, II. Largo — Antonín Dvořák，Musopen 錄音（Public Domain）：一般遊戲畫面、選單與抽卡同一首，開關選單音樂延續不斷、淡入淡出。遊戲版取前段並做淡入淡出 loop。
+  來源：https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_symphony_no._9_in_e_minor_'from_the_new_world',_op._95_-_ii._largo.ogg
 
 ## 開車歌單 8 首（車內播放器可切上一首／下一首，播完自動下一首）
 
