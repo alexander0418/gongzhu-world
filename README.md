@@ -53,11 +53,15 @@
 
 野怪 24 種、10 國 Boss、星球 5 Boss、小魅魔 NPC、籃球場 NPC 小紅（Female Basketball Player 紅色球衣）皆來自 Mint 免費模型庫 CC0 模型，已減面、壓縮貼圖並正規化尺寸。明細見 `assets/monsters/LICENSES.md`。
 
+### 車輛模型（新車庫 10 台＋賽車 NPC，CC0 1.0）
+
+舊車全數下架，新車庫共 10 台真 GLB 模型（Mint 免費模型庫 CC0，無真車廠標誌，已壓縮貼圖）：限定賽車池 3 台（霓虹海灣方程式、螢光寬體超跑、白曜電動超跑，賽車星球／車庫／圖鑑／抽獎池同一台車）、常駐超跑 4 台（銀翼鷗翼、橘焰剪刀門、灰影賽道、緋紅 F40）、重機 3 台（藍白仿賽、緋紅仿賽、賽博黑曜）。賽車 NPC 紅焰同為 Mint CC0 模型。舊存檔擁有的舊車會自動換成對應新車。逐台來源見 `assets/vehicles/LICENSES.md`。
+
 ### 音樂
 
 - 一般畫面／選單交響樂：德沃夏克《新世界交響曲》第二樂章 Largo，Musopen 錄音（Public Domain），來源 Wikimedia Commons；遊戲版取前段並做淡入淡出 loop
 - Boss 戰鬥曲 Pantheon、酒屋 ONLY HUMAN：HoliznaCC0《PHONK - AURA FARMING》（CC0，Free Music Archive）
-- 開車歌單 8 首：Superrichmimi、Lao Ban、SUPERARE、HoliznaCC0、Lopkerjo（CC0，Free Music Archive 逐首查證）
+- 開車歌單 9 首：Kpop Dance（Superrichmimi，CC0，Free Music Archive）＋作者 Suno 作品 8 首（告訴我、Stay With Me Tonight、Untitled、Jingle Bells、また今度、Honey on the Wound、Midnight Good-Bye、Lose You Slow），舊車上音樂已全數移除
 - 明細見 `assets/bgm/LICENSES.md`
 
 CC0 法律文字：https://creativecommons.org/publicdomain/zero/1.0/
@@ -69,4 +73,5 @@ CC0 法律文字：https://creativecommons.org/publicdomain/zero/1.0/
 - `assets/characters/`：角色模型與立繪（GitHub 版為 `.b64.txt` 編碼檔）
 - `assets/monsters/`：怪物與 Boss 模型
 - `assets/bgm/`：背景音樂
+- `assets/vehicles/`：車輛與賽車 NPC 模型（GitHub 版為 `.b64.txt` 編碼檔）
 - `assets/models/`：原創角色模型資料
