@@ -9,7 +9,7 @@ var REGIONS=[
  [/賽車|霓虹/,"rgba(60,80,180,0.18)"],
  [/籃球/,"rgba(255,170,90,0.10)"],
  [/星穹|Boss|傳送/,"rgba(90,70,160,0.16)"],
- [/主城|舞台|101|城市/,"rgba(255,225,180,0.08)"]
+ [/主城|舞台|101|城市/,"rgba(210,225,240,0.05)"]
 ];
 function init(){
  var root=document.querySelector("[data-generated-space-root]")||document.body;
@@ -17,11 +17,11 @@ function init(){
  vig.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:5;transition:background 1.2s ease;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(10,18,28,0.28) 100%)";
  document.body.appendChild(vig);
  var tint=document.createElement("div");tint.id="gz-tint";
- tint.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:4;mix-blend-mode:soft-light;transition:background 1.2s ease;background:rgba(255,225,180,0.08)";
+ tint.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:4;mix-blend-mode:soft-light;transition:background 1.2s ease;background:rgba(210,225,240,0.05)";
  document.body.appendChild(tint);
  function grade(){
    var cvs=root.querySelectorAll("canvas");
-   cvs.forEach(function(c){ if(c.width>300) c.style.filter="saturate(1.10) contrast(1.07) brightness(1.02)"; });
+   cvs.forEach(function(c){ if(c.width>300) c.style.filter="contrast(1.05) brightness(1.01)"; });
    var txt=(document.body.innerText||"").slice(0,600);
    for(var i=0;i<REGIONS.length;i++){ if(REGIONS[i][0].test(txt)){ tint.style.background=REGIONS[i][1]; break; } }
  }
