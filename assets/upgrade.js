@@ -4,7 +4,7 @@
 var REGIONS=[
  [/平原|麥田|村莊/,"rgba(255,205,110,0.15)"],
  [/雪|冰原/,"rgba(190,220,245,0.16)"],
- [/叢林|森林/,"rgba(40,110,60,0.15)"],
+ [/西南地標區|森林/,"rgba(40,110,60,0.15)"],
  [/山|岩|礦/,"rgba(150,120,85,0.14)"],
  [/加州|沙灘|海/,"rgba(255,205,130,0.14)"],
  [/賽車|霓虹/,"rgba(60,80,180,0.18)"],
@@ -215,7 +215,7 @@ var NPCS=[
  {id:"surfer",x:-720,z:600,name:"加州衝浪客・阿浪",region:/加州|沙灘|海/,face:"🏄",lines:["今天浪超好！等浪來了站上去，超爽。","摩天輪可以進去坐，上面看海超美。"],intel:"情報：加州摩天輪可搭乘，海浪會動態推進。",choices:[["教我衝浪","先趴板划水，浪來再站！"],["海邊安全嗎？","救生員塔附近最安全。"]]},
  {id:"guide",x:124,z:9,name:"101 導遊・小臺",region:/101|主城|城市/,face:"🧭",lines:["歡迎來到台北101！電梯可以上觀景台，還能看阻尼器金球。","金球會慢慢擺動，颱風天擺得更大喔。"],intel:"情報：101 電梯停靠大廳、阻尼器層、觀景台。",choices:[["金球是什麼？","風阻尼器，讓大樓不晃的寶貝。"],["觀景台在哪？","搭電梯到最上面。"]]},
  {id:"hunter",x:150,z:-118,name:"山區獵人・老岩",region:/山|岩/,face:"🧔",lines:["山坡慢慢爬，小坡都上得去，太陡的別硬闖。","突破素材要打小怪、精英、巨型各掉一種。"],intel:"情報：70→80 突破素材分別由小怪/精英/巨型掉落。",choices:[["爬山技巧？","貼著坡走，別跳。"],["素材哪打？","三種怪各掉一種。"]]},
- {id:"fisher",x:-150,z:118,name:"叢林漁夫・阿森",region:/叢林|森林/,face:"🎣",lines:["叢林的河魚最肥，橋後小徑現在好走多了。","巨型怪至少要三次大招，別硬碰。"],intel:"情報：巨型怪需至少三次大招，精英大招不一定秒。",choices:[["魚好吃嗎？","烤起來超香！"],["巨型怪強嗎？","超強，裝備夠再打。"]]},
+ {id:"fisher",x:-150,z:118,name:"西南地標區漁夫・阿森",region:/西南地標區|森林/,face:"🎣",lines:["西南地標區的河魚最肥，橋後小徑現在好走多了。","巨型怪至少要三次大招，別硬碰。"],intel:"情報：巨型怪需至少三次大招，精英大招不一定秒。",choices:[["魚好吃嗎？","烤起來超香！"],["巨型怪強嗎？","超強，裝備夠再打。"]]},
  {id:"skater",x:760,z:-500,name:"賽車手・紅焰",region:/賽車|霓虹/,face:"🏎",lines:["有車就能跑賽道，不用等限定車。","檢查點要全過，抄近路不算圈速喔。"],intel:"情報：賽車星球有車就能跑，3 檢查點防抄近路。",choices:[["怎麼加速？","加速鍵噴射，FOV 會拉開。"],["最佳圈速？","存檔會記住你的紀錄。"]]},
  {id:"farmer",x:-818,z:-645,name:"東北平原・老農大伯",region:/平原|麥田|村莊/,face:"🧑‍🌾",lines:["麥子熟了，金黃一片！村裡磚房、學校、小賣部都有，河上石橋能走到對岸。","向日葵在北邊，玉米在東邊，拖拉機別亂開喔。"],intel:"情報：東北平原石橋/木橋可過河，村口傳送陣回主城。",choices:[["麥田好大！","那當然，東北平原的麥浪最出名。"],["村莊在哪？","往東北走，磚房那片就是。"]]},
  {id:"shooter",x:758,z:530,name:"籃球射手・小紅",region:/籃球/,face:"🏀",lines:["長按投籃，放開停在綠區就進，2K 式的手感。","挑戰我五個定點，贏了給你抽卡卷。"],intel:"情報：籃球挑戰贏小紅得 1 張抽卡卷。",choices:[["綠區在哪？","投籃條正中間。"],["來挑戰","好，五個定點輪流投！"]]}
@@ -310,9 +310,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
 "use strict";
 var LANDMARKS=[
- {x:0,z:0,label:"星光舞台",icon:"★",color:"#ffd166"},
- {x:132,z:0,label:"台北101",icon:"101",color:"#7ee7ff"},
- {x:-175,z:0,label:"水晶大教堂",icon:"✦",color:"#a5f3fc"},
+ {x:0,z:0,label:"中央廣場",icon:"⛲",color:"#ffd166"},
+ {x:70,z:0,label:"星光舞台",icon:"★",color:"#ff9ecb"},
+ {x:-102,z:168,label:"台北101",icon:"101",color:"#7ee7ff"},
+ {x:-168,z:118,label:"水晶大教堂",icon:"✦",color:"#a5f3fc"},
  {x:-76,z:76,label:"加州傳送陣",icon:"◉",color:"#ffb37e"},
  {x:76,z:76,label:"籃球傳送陣",icon:"◉",color:"#ff8a3d"},
  {x:-76,z:-76,label:"賽車傳送陣",icon:"◉",color:"#c39bff"},
@@ -322,7 +323,7 @@ var LANDMARKS=[
  {x:0,z:96,label:"東北平原傳送陣",icon:"🌾",color:"#ffd166"}
 ];
 var BOSS=[[0,232],[136,188],[221,72],[221,-72],[136,-188],[0,-232],[-136,-188],[-221,-72],[-221,72],[-136,188]];
-var ROADS=[[[0,0],[132,0]],[[0,0],[-144,0]],[[0,0],[76,76]],[[0,0],[76,-76]],[[0,0],[-76,76]],[[0,0],[-76,-76]],
+var ROADS=[[[0,0],[70,0]],[[-76,76],[-108,98]],[[-108,98],[-137,118]],[[-137,118],[-122,148]],[[-122,148],[-102,178]],[[0,0],[76,76]],[[0,0],[76,-76]],[[0,0],[-76,76]],[[0,0],[-76,-76]],
  [[76,76],[76,-76]],[[76,-76],[-76,-76]],[[-76,-76],[-76,76]],[[-76,76],[76,76]],[[0,0],[0,-96]],[[0,0],[0,96]]];
 function terrainColor(x,z){
  var r=Math.hypot(x,z);
@@ -377,11 +378,11 @@ function init(){
  /* 全寫實調色：降低夢幻飽和、提高對比與自然色 */
  var st=document.createElement("style");
  st.textContent="canvas{filter:saturate(0.82) contrast(1.09) brightness(0.99)}"+
- "#gz-minimap{position:fixed;top:12px;right:12px;width:132px;height:132px;border-radius:50%;overflow:hidden;z-index:60;"+
+ "#gz-minimap{position:fixed;top:calc(env(safe-area-inset-top,0px) + 68px);right:calc(env(safe-area-inset-right,0px) + 12px);width:118px;height:118px;border-radius:50%;overflow:hidden;z-index:30;"+
  "border:3px solid rgba(246,196,83,.9);box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 0 0 2px rgba(10,14,28,.8);cursor:pointer;background:#223}"+
  "#gz-minimap canvas{width:100%;height:100%;display:block;filter:none}"+
  "#gz-minimap .gz-north{position:absolute;top:4px;left:50%;transform:translateX(-50%);color:#ffd166;font:900 12px system-ui;text-shadow:0 1px 4px #000}"+
- "@media(orientation:landscape) and (max-height:520px){#gz-minimap{width:92px;height:92px}}";
+ "@media(orientation:landscape) and (max-height:520px){#gz-minimap{width:84px;height:84px;top:calc(env(safe-area-inset-top,0px) + 58px)}}"+"@media(max-width:560px){#gz-minimap{width:104px;height:104px}}";
  document.head.appendChild(st);
  var mini=document.createElement("div");mini.id="gz-minimap";mini.title="開啟大地圖";
  mini.innerHTML='<canvas width="264" height="264"></canvas><span class="gz-north">N</span>';
@@ -394,6 +395,7 @@ function init(){
    document.querySelectorAll('button[aria-label="開啟大地圖"]').forEach(function(b){b.style.display="none"});
  },240);
  mini.addEventListener("click",openBig);
+ setInterval(function(){var panel=document.querySelector('h2');var open=panel&&/選單|大地圖|技能|角色|圖鑑|車庫|武器|裝備|抽卡|任務|Boss|劇情|傳送|商店|交易|帳號/.test(panel.textContent||"");mini.style.display=open?"none":"block";},300);
  document.addEventListener("keydown",function(e){
    if(e.key.toLowerCase()==="m"&&!document.getElementById("gz-bigmap"))openBig();
  });
