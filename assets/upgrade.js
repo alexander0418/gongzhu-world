@@ -478,3 +478,32 @@ st.textContent=[
 ].join("\n");
 (document.head||document.documentElement).appendChild(st);
 })();
+
+/* v33 實心稽核 + 手機UI不重疊：直式分區（左上狀態/右上貨幣選單/小地圖下移/Boss條下移/按鈕縮放） */
+(function(){
+"use strict";
+var css=[
+"@media(orientation:portrait) and (max-width:560px){",
+ /* 左上狀態欄收窄，不與右上貨幣重疊 */
+ '[class*="w-[min(52vw,230px)]"]{width:44vw!important;max-width:44vw!important}',
+ /* 右上貨幣+選單欄限寬，貨幣字縮小不換行 */
+ '[class*="right-3"][class*="flex-col"]{max-width:52vw!important}',
+ '[class*="right-3"][class*="flex-col"]>div:first-child{font-size:10.5px!important;padding:4px 8px!important;white-space:nowrap!important}',
+ /* 小地圖移到選單下方，不與選單/任務重疊 */
+ '#gz-minimap{top:calc(env(safe-area-inset-top,0px) + 118px)!important;right:10px!important;width:88px!important;height:88px!important}',
+ /* Boss/目標血條移到任務文字與小地圖下方置中，寬度收窄 */
+ '[class*="w-[min(78vw,640px)]"],[class*="w-[min(72vw,430px)]"],[class*="w-[min(80vw,380px)]"]{top:calc(env(safe-area-inset-top,0px) + 216px)!important;width:64vw!important;max-width:64vw!important}',
+ /* Toast 提示再下移一層，不與血條重疊 */
+ '[class*="w-[min(88vw,460px)]"]{top:calc(env(safe-area-inset-top,0px) + 292px)!important;width:82vw!important}',
+ /* 任務文字加底 pill、截斷，不與背景/其他文字疊字 */
+ '.gz-main-quest,.gz-side-quest{display:block!important;max-width:44vw!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;background:rgba(20,8,46,.62)!important;border-radius:999px!important;padding:2px 8px!important;margin-top:3px!important}',
+ /* 右下技能按鈕群縮小，避免互相遮擋大招 */
+ '[class*="h-60"][class*="w-60"]{transform:scale(.8)!important;transform-origin:bottom right!important}',
+ /* 左下搖桿略縮 */
+ '[class*="h-32"][class*="w-32"]{transform:scale(.88)!important;transform-origin:bottom left!important}',
+"}",
+"@media(orientation:landscape) and (max-height:520px){#gz-minimap{top:calc(env(safe-area-inset-top,0px) + 104px)!important}}"
+].join("");
+function init(){var st=document.createElement("style");st.id="gz-v33-ui";st.textContent=css;document.head.appendChild(st);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
