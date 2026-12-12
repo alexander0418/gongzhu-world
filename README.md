@@ -175,3 +175,8 @@ CC0 法律文字：https://creativecommons.org/publicdomain/zero/1.0/
 - 修復：分段資產只抓需要的段數（城市/加州/教堂8、地形16、雪地/平原32、NASA64、intro16、boss8）並限制同時6個請求；base64分塊解碼不組巨型字串；城市/教堂/地形等進遊戲後才依序載入（間隔2.5秒），雪地改靠近北側傳送陣/進雪地才載入；引擎啟動失敗改顯示錯誤訊息進登入畫面，不再永久卡92%。
 - 載入畫面清乾淨：移除GitHub單機版/網址版等說明文字，只留標題與進度。
 - 字體改高級襯線金屬風（原創）：Noto Serif TC襯線（無網路時退系統襯線）、標題金銀漸層、細金邊框、克制菱形分隔裝飾；標題/選單/按鈕/輸入框/載入畫面/名牌字統一，不使用任何既有遊戲商標美術或字體。
+
+## v31 叢林怪 spawn 崩潰修復（載入卡92%根因之一，2026-12-12）
+- 根因：v28 移除叢林後，6 隻叢林怪（毒蛙／森蚺／獵蛛／獨角甲蟲／毒菇王／藤蔓哥布林）定義改 `region:"none"` 保留供 Boss 小怪與存檔相容，但 `spawnMonsters()`（assets/game.js 第 6851 行）仍逐隻生成，生成中心表 `none:[]` 是空陣列，取中心點得到 `undefined` 再讀座標直接拋 TypeError；引擎建構中斷，載入畫面就卡在 92% 進不了登入。fallback 另有 `pi["none"].teleport` 同樣會崩。
+- 修復：`spawnMonsters()` 跳過沒有生成中心的 region（`if(!r||!r.length)continue`），叢林怪照 v28 設計不生成、定義保留；fallback 改 `(pi[o.region]??pi.jungle).teleport`，未知 region 退西南地標區不崩潰。叢林怪在怪物表最後，跳過不影響其他怪物生成位置與精英／巨型節奏。
+- 版本標記 `20261212-junglespawn-v31`（index.html 資產 query 同步更新，避免瀏覽器快取舊 game.js）。
