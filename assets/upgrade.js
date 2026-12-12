@@ -519,7 +519,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
 "use strict";
 if(window.__gzLoaderV35)return;window.__gzLoaderV35=1;
-var COUNTS={"assets/buildings/merged_city.glb":8,"assets/buildings/california.glb":8,"assets/buildings/crystal_cathedral.glb":8,"assets/buildings/terrain_grassland.glb":16,"assets/buildings/snow_district.glb":32,"assets/buildings/northeast_plain.glb":32,"assets/buildings/planet20_nasa.glb":64,"assets/intro.mp4":16,"assets/boss_unlock.mp4":8};
+var COUNTS={"assets/buildings/merged_city.glb":8,"assets/buildings/california.glb":8,"assets/buildings/crystal_cathedral.glb":8,"assets/buildings/terrain_grassland.glb":16,"assets/buildings/snow_district.glb":32,"assets/buildings/northeast_plain.glb":32,"assets/buildings/planet20_nasa.glb":64,"assets/intro.mp4":16,"assets/boss_unlock.mp4":8,"assets/wings/wing_seraph.glb":4};
 var CACHE="gz-assets-v35";
 var mem=new Map(),urlMem=new Map(),chain=Promise.resolve();
 function yieldMain(){return new Promise(function(r){setTimeout(r,0);});}
