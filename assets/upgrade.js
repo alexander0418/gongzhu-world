@@ -12,20 +12,23 @@ var REGIONS=[
  [/主城|舞台|101|城市/,"rgba(210,225,240,0.05)"]
 ];
 function init(){
- var root=document.querySelector("[data-generated-space-root]")||document.body;
- var vig=document.createElement("div");vig.id="gz-atmo";
- vig.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:5;transition:background 1.2s ease;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(10,18,28,0.28) 100%)";
- document.body.appendChild(vig);
- var tint=document.createElement("div");tint.id="gz-tint";
- tint.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:4;mix-blend-mode:soft-light;transition:background 1.2s ease;background:rgba(210,225,240,0.05)";
- document.body.appendChild(tint);
- function grade(){
-   var cvs=root.querySelectorAll("canvas");
-   cvs.forEach(function(c){ if(c.width>300) c.style.filter="contrast(1.05) brightness(1.01)"; });
-   var txt=(document.body.innerText||"").slice(0,600);
-   for(var i=0;i<REGIONS.length;i++){ if(REGIONS[i][0].test(txt)){ tint.style.background=REGIONS[i][1]; break; } }
- }
- grade(); setInterval(grade,2500);
+ /* v22: 移除常駐「附近居民」按鈕（擋視線）；走近 NPC 才出現小互動提示。手機改小圓鈕。 */
+ var phoneBtn=document.createElement("button");
+ phoneBtn.textContent="📱";phoneBtn.title="宮主手機";
+ phoneBtn.style.cssText="position:fixed;right:12px;bottom:118px;z-index:9996;width:46px;height:46px;border-radius:50%;border:2px solid #f6c453;background:rgba(36,26,77,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)";
+ phoneBtn.onclick=phone;document.body.appendChild(phoneBtn);
+ var tip=document.createElement("button");
+ tip.style.cssText="position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:9996;display:none;padding:9px 18px;border-radius:999px;border:2px solid #f6c453;background:rgba(36,26,77,.92);color:#fff;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)";
+ document.body.appendChild(tip);
+ var cur=null;
+ tip.onclick=function(){if(cur)chatFace(cur);};
+ setInterval(function(){
+   var p=window.__gzPlayerPos;cur=null;
+   if(p){var best=10;
+     NPCS.forEach(function(n){var d=Math.hypot(p.x-n.x,p.z-n.z);if(d<best){best=d;cur=n;}});}
+   if(cur){tip.textContent="💬 跟 "+cur.name.split("・")[1]+" 聊天";tip.style.display="block";}
+   else tip.style.display="none";
+ },350);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
@@ -169,14 +172,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
 "use strict";
 var NPCS=[
- {id:"baker",name:"麥香麵包屋・小麥",region:/主城|舞台|城市/,face:"🧑‍🍳",lines:["剛出爐的麵包最香了！你也是來保衛家園的英雄嗎？","聽說精英怪都躲在離舞台很遠的地方，新手先在城外練功就好。"],intel:"情報：精英與巨型怪遠離舞台，新手區安全。",choices:[["麵包好香！","嘿嘿，送你一個，路上吃。"],["最近有怪嗎？","城外有狼和哥布林，別跑太遠喔。"]]},
- {id:"lili",name:"魅魔酒屋・莉莉絲",region:/主城|舞台|城市/,face:"😈",lines:["哎呀，新面孔～來杯蜜桃氣泡飲嗎？","幹部們的傳送陣在地圖最邊緣一圈，要依序挑戰喔。"],intel:"情報：10 國 Boss 傳送陣在地圖邊緣，依序解鎖。",choices:[["來一杯","好眼光，這杯算你便宜。"],["幹部在哪？","邊緣一圈，Rank 1 先打。"]]},
- {id:"surfer",name:"加州衝浪客・阿浪",region:/加州|沙灘|海/,face:"🏄",lines:["今天浪超好！等浪來了站上去，超爽。","摩天輪可以進去坐，上面看海超美。"],intel:"情報：加州摩天輪可搭乘，海浪會動態推進。",choices:[["教我衝浪","先趴板划水，浪來再站！"],["海邊安全嗎？","救生員塔附近最安全。"]]},
- {id:"guide",name:"101 導遊・小臺",region:/101|主城|城市/,face:"🧭",lines:["歡迎來到台北101！電梯可以上觀景台，還能看阻尼器金球。","金球會慢慢擺動，颱風天擺得更大喔。"],intel:"情報：101 電梯停靠大廳、阻尼器層、觀景台。",choices:[["金球是什麼？","風阻尼器，讓大樓不晃的寶貝。"],["觀景台在哪？","搭電梯到最上面。"]]},
- {id:"hunter",name:"山區獵人・老岩",region:/山|岩/,face:"🧔",lines:["山坡慢慢爬，小坡都上得去，太陡的別硬闖。","突破素材要打小怪、精英、巨型各掉一種。"],intel:"情報：70→80 突破素材分別由小怪/精英/巨型掉落。",choices:[["爬山技巧？","貼著坡走，別跳。"],["素材哪打？","三種怪各掉一種。"]]},
- {id:"fisher",name:"叢林漁夫・阿森",region:/叢林|森林/,face:"🎣",lines:["叢林的河魚最肥，橋後小徑現在好走多了。","巨型怪至少要三次大招，別硬碰。"],intel:"情報：巨型怪需至少三次大招，精英大招不一定秒。",choices:[["魚好吃嗎？","烤起來超香！"],["巨型怪強嗎？","超強，裝備夠再打。"]]},
- {id:"skater",name:"賽車手・紅焰",region:/賽車|霓虹/,face:"🏎",lines:["有車就能跑賽道，不用等限定車。","檢查點要全過，抄近路不算圈速喔。"],intel:"情報：賽車星球有車就能跑，3 檢查點防抄近路。",choices:[["怎麼加速？","加速鍵噴射，FOV 會拉開。"],["最佳圈速？","存檔會記住你的紀錄。"]]},
- {id:"shooter",name:"籃球射手・小紅",region:/籃球/,face:"🏀",lines:["長按投籃，放開停在綠區就進，2K 式的手感。","挑戰我五個定點，贏了給你抽卡卷。"],intel:"情報：籃球挑戰贏小紅得 1 張抽卡卷。",choices:[["綠區在哪？","投籃條正中間。"],["來挑戰","好，五個定點輪流投！"]]}
+ {id:"baker",x:19,z:11,name:"麥香麵包屋・小麥",region:/主城|舞台|城市/,face:"🧑‍🍳",lines:["剛出爐的麵包最香了！你也是來保衛家園的英雄嗎？","聽說精英怪都躲在離舞台很遠的地方，新手先在城外練功就好。"],intel:"情報：精英與巨型怪遠離舞台，新手區安全。",choices:[["麵包好香！","嘿嘿，送你一個，路上吃。"],["最近有怪嗎？","城外有狼和哥布林，別跑太遠喔。"]]},
+ {id:"lili",x:-19,z:13,name:"魅魔酒屋・莉莉絲",region:/主城|舞台|城市/,face:"😈",lines:["哎呀，新面孔～來杯蜜桃氣泡飲嗎？","幹部們的傳送陣在地圖最邊緣一圈，要依序挑戰喔。"],intel:"情報：10 國 Boss 傳送陣在地圖邊緣，依序解鎖。",choices:[["來一杯","好眼光，這杯算你便宜。"],["幹部在哪？","邊緣一圈，Rank 1 先打。"]]},
+ {id:"surfer",x:-720,z:600,name:"加州衝浪客・阿浪",region:/加州|沙灘|海/,face:"🏄",lines:["今天浪超好！等浪來了站上去，超爽。","摩天輪可以進去坐，上面看海超美。"],intel:"情報：加州摩天輪可搭乘，海浪會動態推進。",choices:[["教我衝浪","先趴板划水，浪來再站！"],["海邊安全嗎？","救生員塔附近最安全。"]]},
+ {id:"guide",x:124,z:9,name:"101 導遊・小臺",region:/101|主城|城市/,face:"🧭",lines:["歡迎來到台北101！電梯可以上觀景台，還能看阻尼器金球。","金球會慢慢擺動，颱風天擺得更大喔。"],intel:"情報：101 電梯停靠大廳、阻尼器層、觀景台。",choices:[["金球是什麼？","風阻尼器，讓大樓不晃的寶貝。"],["觀景台在哪？","搭電梯到最上面。"]]},
+ {id:"hunter",x:150,z:-118,name:"山區獵人・老岩",region:/山|岩/,face:"🧔",lines:["山坡慢慢爬，小坡都上得去，太陡的別硬闖。","突破素材要打小怪、精英、巨型各掉一種。"],intel:"情報：70→80 突破素材分別由小怪/精英/巨型掉落。",choices:[["爬山技巧？","貼著坡走，別跳。"],["素材哪打？","三種怪各掉一種。"]]},
+ {id:"fisher",x:-150,z:118,name:"叢林漁夫・阿森",region:/叢林|森林/,face:"🎣",lines:["叢林的河魚最肥，橋後小徑現在好走多了。","巨型怪至少要三次大招，別硬碰。"],intel:"情報：巨型怪需至少三次大招，精英大招不一定秒。",choices:[["魚好吃嗎？","烤起來超香！"],["巨型怪強嗎？","超強，裝備夠再打。"]]},
+ {id:"skater",x:760,z:-500,name:"賽車手・紅焰",region:/賽車|霓虹/,face:"🏎",lines:["有車就能跑賽道，不用等限定車。","檢查點要全過，抄近路不算圈速喔。"],intel:"情報：賽車星球有車就能跑，3 檢查點防抄近路。",choices:[["怎麼加速？","加速鍵噴射，FOV 會拉開。"],["最佳圈速？","存檔會記住你的紀錄。"]]},
+ {id:"shooter",x:758,z:530,name:"籃球射手・小紅",region:/籃球/,face:"🏀",lines:["長按投籃，放開停在綠區就進，2K 式的手感。","挑戰我五個定點，贏了給你抽卡卷。"],intel:"情報：籃球挑戰贏小紅得 1 張抽卡卷。",choices:[["綠區在哪？","投籃條正中間。"],["來挑戰","好，五個定點輪流投！"]]}
 ];
 function load(){try{return JSON.parse(localStorage.getItem("gz-npc-v20")||"{}")}catch(e){return{}}}
 function save(s){localStorage.setItem("gz-npc-v20",JSON.stringify(s));}

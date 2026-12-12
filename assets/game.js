@@ -5470,6 +5470,22 @@ for(let gzX=56;gzX<=120;gzX+=12)for(let gzSide of[-1,1]){let gzPole=new j(new Wt
 let gzLamp=new j(new Jn(0.3,12,10),new Qe({color:"#fff7cc",emissive:"#ffd166",emissiveIntensity:1.3}));gzLamp.position.set(gzX,4.55,gzSide*6.6);gzRoad.add(gzLamp)}
 let gzRoadSign=this.gzSign("台北101大道 →",5.2,"rgba(8,47,73,0.9)","#38bdf8");gzRoadSign.position.set(60,3.6,-7.6);gzRoad.add(gzRoadSign);
 gzRoad.userData.gzCullRadius=100000;n.add(gzRoad);
+/* v24 地圖稽核：道路全連通不准斷頭——舞台→四角傳送陣對角路、四角方環、101大道西延接舞台東延接入口、四角外延接Boss環、Boss傳送陣外環路 */
+{let gzPathM=new Qe({color:"#b8a888",roughness:0.95}),gzPathM2=new Qe({color:"#9c8f74",roughness:0.95});
+let gzPath=(x1,z1,x2,z2,w,mat)=>{let len=Math.hypot(x2-x1,z2-z1),seg=Math.max(1,Math.round(len/6));
+ for(let i=0;i<seg;i++){let t0=i/seg,t1=(i+1)/seg,mx=x1+(x2-x1)*(t0+t1)/2,mz=z1+(z2-z1)*(t0+t1)/2;
+  if(Math.hypot(mx,mz)<15)continue; /* 舞台廣場內不鋪 */
+  let m=new j(new xn(len/seg+0.4,0.12,w),mat||gzPathM);
+  m.position.set(mx,Pt(mx,mz)+0.07,mz);m.rotation.y=-Math.atan2(z2-z1,x2-x1);m.receiveShadow=!0;n.add(m)}};
+for(let gzC of[[76,76],[76,-76],[-76,-76],[-76,76]])gzPath(0,0,gzC[0],gzC[1],3.4);
+gzPath(76,76,76,-76,3);gzPath(76,-76,-76,-76,3);gzPath(-76,-76,-76,76,3);gzPath(-76,76,76,76,3);
+gzPath(14,0,52,0,5,gzPathM2);gzPath(124,0,134,0,5,gzPathM2);
+let gzBossRing=[[0,232],[136,188],[221,72],[221,-72],[136,-188],[0,-232],[-136,-188],[-221,-72],[-221,72],[-136,188]];
+for(let i=0;i<gzBossRing.length;i++){let a=gzBossRing[i],b=gzBossRing[(i+1)%gzBossRing.length];gzPath(a[0],a[1],b[0],b[1],3)}
+gzPath(76,76,136,188,3);gzPath(76,76,221,72,3);gzPath(76,-76,221,-72,3);gzPath(76,-76,136,-188,3);
+gzPath(-76,-76,-136,-188,3);gzPath(-76,-76,-221,-72,3);gzPath(-76,76,-221,72,3);gzPath(-76,76,-136,188,3);
+gzPath(0,76,0,232,3);gzPath(0,-76,0,-232,3);}
+
 /* 遠山背景：完整起伏山形取代假金字塔，霧效融合 */
 let gzMounts=new Ze;let gzSeed=7;let gzRnd=()=>{gzSeed=(gzSeed*16807)%2147483647;return gzSeed/2147483647};
 for(let gzI=0;gzI<26;gzI++){let gzA=gzI/26*Math.PI*2+gzRnd()*0.16,gzR=278+gzRnd()*42,gzH=42+gzRnd()*46,gzRad=34+gzRnd()*30;
@@ -6601,7 +6617,7 @@ if(this.onsen){for(let st of this.onsen.steam){st.sp.position.y=st.baseY+Math.si
 if(this.playing&&!this.dead&&this.inSafeZone()){let stats=this.cb.getStats();if(this.hp<stats.maxHp){this.hp=Math.min(stats.maxHp,this.hp+stats.maxHp*0.05*dt);this.onsen.hudTimer-=dt;if(this.onsen.hudTimer<=0)this.onsen.hudTimer=0.25,this.cb.onHud(Math.round(this.hp),stats.maxHp)}
 this.onsen.floatTimer-=dt;if(this.onsen.floatTimer<=0){this.onsen.floatTimer=2.4;this.floatText(this.playerPos.clone().add(new A(0,2.3,0)),"♨ 溫泉安全區・回復中","#ffd9a8",17);if(this.quality>0.3)this.fx.burst(this.playerPos.clone().add(new A(0,0.5,0)),"#ffd9a8",6,1.6,{shapes:["soft","heart"],colors:["#ffd9a8","#ffffff"],up:1.6,life:0.9})}
 for(let m of this.monsters){if(m.boss||m.bossMinion||m.state==="dead")continue;let d=Math.hypot(m.pos.x,m.pos.z);if(d<9.4){if(d>0.01)m.pos.x*=9.4/d,m.pos.z*=9.4/d;if(m.state==="chase"||m.state==="windup")m.state="idle"}}}}
-updateInteract(){if(this.gz101Ball)this.gz101Ball.forEach((nd,i)=>{nd.position.x=this.gz101BallBase[i]+Math.sin(this.time*0.7)*0.45});let e=null;if(this.playing&&!this.dead){if(this.parkourMode)e=this.parkourFinished?"離開跑酷":"放棄跑酷";else if(!this.driving&&Math.hypot(this.playerPos.x-Xn.x,this.playerPos.z-Xn.z)<5.4)e="\uD83C\uDF0B 岩漿跑酷";else if(this.basketballMode){
+updateInteract(){window.__gzPlayerPos={x:this.playerPos.x,z:this.playerPos.z};if(this.gz101Ball)this.gz101Ball.forEach((nd,i)=>{nd.position.x=this.gz101BallBase[i]+Math.sin(this.time*0.7)*0.45});let e=null;if(this.playing&&!this.dead){if(this.parkourMode)e=this.parkourFinished?"離開跑酷":"放棄跑酷";else if(!this.driving&&Math.hypot(this.playerPos.x-Xn.x,this.playerPos.z-Xn.z)<5.4)e="\uD83C\uDF0B 岩漿跑酷";else if(this.basketballMode){
 if(Math.hypot(this.playerPos.x-GZ_BB_PLANET.exit.x,this.playerPos.z-GZ_BB_PLANET.exit.z)<4.6)e="離開籃球星球";
 else if(Math.hypot(this.playerPos.x-GZ_COURT.npc.x,this.playerPos.z-GZ_COURT.npc.z)<3.6)e=this.gzBB?.mode==="challenge"?"🏀 放棄挑戰":"🏀 挑戰小紅・贏抽卡卷";
 else if(Math.hypot(this.playerPos.x-GZ_COURT.rack.x,this.playerPos.z-GZ_COURT.rack.z)<3.6)e=this.gzBB?.holding?"🏀 放回籃球":"🏀 拿籃球自己投"}
