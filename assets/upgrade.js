@@ -127,8 +127,8 @@ function playVideo(asset,scenes,segSec,loadText,fallback,done){
  +'<div style="position:absolute;left:0;right:0;bottom:8%;text-align:center;padding:0 24px;pointer-events:none">'
  +'<h1 id="gz-in-t" style="font-size:30px;margin:0 0 8px;text-shadow:0 3px 14px #000"></h1>'
  +'<p id="gz-in-b" style="max-width:640px;margin:0 auto;font-size:17px;line-height:1.8;min-height:62px;text-shadow:0 2px 10px #000"></p></div>'
- +'<button id="gz-in-skip" style="position:absolute;top:18px;right:18px;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);color:#fff;font-size:15px;cursor:pointer">跳過</button>'
- +'<div id="gz-in-load" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px">"+loadText+"</div>';
+ +'<button id="gz-in-skip" style="position:absolute;top:18px;right:18px;z-index:3;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);color:#fff;font-size:15px;cursor:pointer">跳過</button>'
+ +'<div id="gz-in-load" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;pointer-events:none">'+loadText+'</div>';
  document.body.appendChild(ov);
  var vid=ov.querySelector("#gz-in-v"),timer=null,seg=-1,ended=false;
  function end(){if(ended)return;ended=true;clearInterval(timer);try{vid.pause();}catch(e){}ov.remove();if(done)done();}
@@ -142,13 +142,17 @@ function playVideo(asset,scenes,segSec,loadText,fallback,done){
    clearInterval(timer);timer=setInterval(function(){el.textContent=txt.slice(0,++k);if(k>=txt.length)clearInterval(timer);},34);
  }
  vid.ontimeupdate=subtitle;
+ var loadTimer=setTimeout(function(){if(!ended&&vid.readyState<2){ov.remove();ended=true;if(fallback)fallback();else if(done)done();}},25000);
+ vid.onerror=function(){clearTimeout(loadTimer);if(!ended){ended=true;ov.remove();if(fallback)fallback();else if(done)done();}};
+ ov.onclick=function(ev){if(ev.target.id!=="gz-in-skip"&&vid.paused){vid.muted=true;vid.play();}};
  if(window.gzAssetObjectUrl){
    window.gzAssetObjectUrl(asset,"video/mp4").then(function(url){
-     vid.src=url;ov.querySelector("#gz-in-load").remove();
-     var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){vid.muted=true;vid.play();});
+     if(ended)return;
+     vid.src=url;vid.muted=true;var ld=ov.querySelector("#gz-in-load");if(ld)ld.remove();
+     var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){var ld2=document.createElement("div");ld2.textContent="點一下畫面播放動畫（或按跳過）";ld2.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;pointer-events:none";ov.appendChild(ld2);});
      subtitle();
-   }).catch(function(){ov.remove();if(fallback)fallback();else if(done)done();});
- }else{ov.remove();if(fallback)fallback();else if(done)done();}
+   }).catch(function(){clearTimeout(loadTimer);if(!ended){ended=true;ov.remove();if(fallback)fallback();else if(done)done();}});
+ }else{clearTimeout(loadTimer);ov.remove();if(fallback)fallback();else if(done)done();}
 }
 function playIntroScenes(done){
  var i=0,ov=document.createElement("div");
@@ -212,11 +216,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 var NPCS=[
  {id:"baker",x:-13,z:-17,name:"麥香麵包屋・小麥",region:/主城|舞台|城市/,face:"🧑‍🍳",lines:["剛出爐的麵包最香了！你也是來保衛家園的英雄嗎？","聽說精英怪都躲在離舞台很遠的地方，新手先在城外練功就好。"],intel:"情報：精英與巨型怪遠離舞台，新手區安全。",choices:[["麵包好香！","嘿嘿，送你一個，路上吃。"],["最近有怪嗎？","城外有狼和哥布林，別跑太遠喔。"]]},
  {id:"lili",x:-2,z:-17,name:"魅魔酒屋・莉莉絲",region:/主城|舞台|城市/,face:"😈",lines:["哎呀，新面孔～來杯蜜桃氣泡飲嗎？","幹部們的傳送陣在地圖最邊緣一圈，要依序挑戰喔。"],intel:"情報：10 國 Boss 傳送陣在地圖邊緣，依序解鎖。",choices:[["來一杯","好眼光，這杯算你便宜。"],["幹部在哪？","邊緣一圈，Rank 1 先打。"]]},
- {id:"surfer",x:-720,z:600,name:"加州衝浪客・阿浪",region:/加州|沙灘|海/,face:"🏄",lines:["今天浪超好！等浪來了站上去，超爽。","摩天輪可以進去坐，上面看海超美。"],intel:"情報：加州摩天輪可搭乘，海浪會動態推進。",choices:[["教我衝浪","先趴板划水，浪來再站！"],["海邊安全嗎？","救生員塔附近最安全。"]]},
  {id:"guide",x:-88,z:153,name:"101 導遊・小臺",region:/101|主城|城市/,face:"🧭",lines:["歡迎來到台北101！電梯可以上觀景台，還能看阻尼器金球。","金球會慢慢擺動，颱風天擺得更大喔。"],intel:"情報：101 電梯停靠大廳、阻尼器層、觀景台。",choices:[["金球是什麼？","風阻尼器，讓大樓不晃的寶貝。"],["觀景台在哪？","搭電梯到最上面。"]]},
  {id:"hunter",x:150,z:-118,name:"山區獵人・老岩",region:/山|岩/,face:"🧔",lines:["山坡慢慢爬，小坡都上得去，太陡的別硬闖。","突破素材要打小怪、精英、巨型各掉一種。"],intel:"情報：70→80 突破素材分別由小怪/精英/巨型掉落。",choices:[["爬山技巧？","貼著坡走，別跳。"],["素材哪打？","三種怪各掉一種。"]]},
  {id:"fisher",x:-150,z:118,name:"西南地標區漁夫・阿森",region:/西南地標區|森林/,face:"🎣",lines:["西南地標區的河魚最肥，橋後小徑現在好走多了。","巨型怪至少要三次大招，別硬碰。"],intel:"情報：巨型怪需至少三次大招，精英大招不一定秒。",choices:[["魚好吃嗎？","烤起來超香！"],["巨型怪強嗎？","超強，裝備夠再打。"]]},
- {id:"farmer",x:-818,z:-645,name:"東北平原・老農大伯",region:/平原|麥田|村莊/,face:"🧑‍🌾",lines:["麥子熟了，金黃一片！村裡磚房、學校、小賣部都有，河上石橋能走到對岸。","向日葵在北邊，玉米在東邊，拖拉機別亂開喔。"],intel:"情報：東北平原石橋/木橋可過河，村口傳送陣回主城。",choices:[["麥田好大！","那當然，東北平原的麥浪最出名。"],["村莊在哪？","往東北走，磚房那片就是。"]]},
 ];
 function load(){try{return JSON.parse(localStorage.getItem("gz-npc-v20")||"{}")}catch(e){return{}}}
 function save(s){localStorage.setItem("gz-npc-v20",JSON.stringify(s));}
@@ -313,11 +315,8 @@ var LANDMARKS=[
  {x:-102,z:168,label:"台北101",icon:"101",color:"#7ee7ff"},
  {x:-95,z:143,label:"101正門・大道",icon:"➤",color:"#7ee7ff"},
  {x:-168,z:118,label:"水晶大教堂",icon:"✦",color:"#a5f3fc"},
- {x:-76,z:76,label:"加州傳送陣",icon:"◉",color:"#ffb37e"},
  {x:76,z:-76,label:"星門傳送陣",icon:"◉",color:"#37c8ff"},
  {x:-95,z:-85,label:"草原湖泊",icon:"≈",color:"#38bdf8"},
- {x:0,z:-96,label:"雪地區傳送陣",icon:"❄",color:"#a5f3fc"},
- {x:0,z:96,label:"東北平原傳送陣",icon:"🌾",color:"#ffd166"}
 ];
 var BOSS=[[0,232],[136,188],[221,72],[221,-72],[136,-188],[0,-232],[-136,-188],[-221,-72],[-221,72],[-136,188]];
 var ROADS=[[[0,0],[70,0]],[[-76,76],[-95,143]],[[-118,137],[-72,150]],[[-86,110],[-137,118]],[[0,0],[76,76]],[[0,0],[76,-76]],[[0,0],[-76,76]],[[0,0],[-76,-76]],
@@ -515,7 +514,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
 "use strict";
 if(window.__gzLoaderV35)return;window.__gzLoaderV35=1;
-var COUNTS={"assets/buildings/merged_city.glb":8,"assets/buildings/california.glb":8,"assets/buildings/crystal_cathedral.glb":8,"assets/buildings/terrain_grassland.glb":16,"assets/buildings/snow_district.glb":32,"assets/buildings/northeast_plain.glb":32,"assets/buildings/planet20_nasa.glb":64,"assets/intro.mp4":16,"assets/boss_unlock.mp4":8,"assets/wings/wing_seraph.glb":4};
+var COUNTS={"assets/buildings/merged_city.glb":8,"assets/buildings/crystal_cathedral.glb":8,"assets/buildings/terrain_grassland.glb":16,"assets/buildings/planet20_nasa.glb":64,"assets/intro.mp4":16,"assets/boss_unlock.mp4":8,"assets/wings/wing_seraph.glb":4};
 var CACHE="gz-assets-v35";
 var mem=new Map(),urlMem=new Map(),chain=Promise.resolve();
 function yieldMain(){return new Promise(function(r){setTimeout(r,0);});}
