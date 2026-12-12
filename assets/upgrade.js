@@ -507,3 +507,112 @@ var css=[
 function init(){var st=document.createElement("style");st.id="gz-v33-ui";st.textContent=css;document.head.appendChild(st);}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
+
+/* v35 載入優化：持久快取 + 分段解碼讓出主執行緒 + 非關鍵地區延遲
+   根因：舊版無 Cache API/Service Worker，HTTP 快取只有 max-age=600；
+   __gzAssetCache 載完就刪，同資產重複呼叫要重抓重解碼；
+   主世界三重模型(城市18MB+教堂31MB+地形60MB b64)進遊戲後連續下載解碼，
+   手機主執行緒被 atob 迴圈卡住，感覺一直加載。
+   修法：Cache API 存分段與解碼後二進位(<=64MB)，下次進遊戲直接讀本機；
+   解碼每段 yield 一次讓畫面能動；教堂靠近才載、地形延遲6秒；
+   小資產(<=8MB)記憶體保留不重抓。 */
+(function(){
+"use strict";
+if(window.__gzLoaderV35)return;window.__gzLoaderV35=1;
+var COUNTS={"assets/buildings/merged_city.glb":8,"assets/buildings/california.glb":8,"assets/buildings/crystal_cathedral.glb":8,"assets/buildings/terrain_grassland.glb":16,"assets/buildings/snow_district.glb":32,"assets/buildings/northeast_plain.glb":32,"assets/buildings/planet20_nasa.glb":64,"assets/intro.mp4":16,"assets/boss_unlock.mp4":8};
+var CACHE="gz-assets-v35";
+var mem=new Map(),urlMem=new Map(),chain=Promise.resolve();
+function yieldMain(){return new Promise(function(r){setTimeout(r,0);});}
+function cacheOpen(){if(!("caches" in window))return Promise.resolve(null);return caches.open(CACHE).catch(function(){return null;});}
+if("caches" in window&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf("gz-assets-")===0&&k!==CACHE)caches.delete(k);});}).catch(function(){});}
+async function fetchCached(url){
+  var c=await cacheOpen();
+  if(c){try{var hit=await c.match(url);if(hit)return hit;}catch(e){}}
+  var res=await fetch(url);
+  if(res.ok&&c){try{await c.put(url,res.clone());}catch(e){}}
+  return res;
+}
+async function decodeParts(parts){
+  var total=0;for(var i=0;i<parts.length;i++)total+=String(parts[i]).length;
+  var out=new Uint8Array(Math.floor(total*3/4)+3),pos=0,carry="";
+  for(var pi=0;pi<parts.length;pi++){
+    var txt=carry+String(parts[pi]).replace(/\s+/g,"");
+    var use=txt.length-(txt.length%4);carry=txt.slice(use);txt=txt.slice(0,use);
+    for(var j=0;j<txt.length;j+=1048576){
+      var bin=atob(txt.slice(j,j+1048576));
+      for(var k=0;k<bin.length;k++)out[pos++]=bin.charCodeAt(k);
+      await yieldMain();
+    }
+  }
+  if(carry){var b2=atob(carry);for(var m=0;m<b2.length;m++)out[pos++]=b2.charCodeAt(m);}
+  return out.buffer.slice(0,pos);
+}
+async function fetchAsset(path){
+  var c=await cacheOpen(),decodedKey=path+"?gzdecoded=v35";
+  if(c){try{var hit=await c.match(decodedKey);if(hit)return await hit.arrayBuffer();}catch(e){}}
+  var buf,n=COUNTS[path];
+  if(n){
+    var parts=new Array(n),idx=0;
+    async function worker(){while(idx<n){var i=idx++;var r=await fetchCached(path+".part"+(i+1)+".b64.txt");if(!r.ok)throw new Error("asset part "+path+" "+(i+1));parts[i]=await r.text();}}
+    await Promise.all(Array.from({length:Math.min(4,n)},worker));
+    buf=await decodeParts(parts);
+  }else{
+    var order=location.hostname.endsWith("github.io")?[path+".b64.txt",path]:[path,path+".b64.txt"],done=false;
+    for(var oi=0;oi<order.length&&!done;oi++){
+      try{
+        var res=await fetchCached(order[oi]);
+        if(!res.ok)continue;
+        buf=order[oi].endsWith(".b64.txt")?await decodeParts([await res.text()]):await res.arrayBuffer();
+        done=true;
+      }catch(e){}
+    }
+    if(!done)throw new Error("asset "+path);
+  }
+  if(c&&buf.byteLength<=64*1048576){
+    try{
+      await c.put(decodedKey,new Response(new Blob([buf])));
+      if(n)for(var d=1;d<=n;d++){try{await c.delete(path+".part"+d+".b64.txt");}catch(e){}}
+    }catch(e){}
+  }
+  return buf;
+}
+function waitPlaying(){return new Promise(function(res){var t0=Date.now(),iv=setInterval(function(){if(window.__gzPlaying||Date.now()-t0>90000){clearInterval(iv);res();}},400);});}
+function waitNear(x,z,dist,maxMs){
+  return new Promise(function(res){
+    var t0=Date.now(),iv=setInterval(function(){
+      var p=window.__gzPlayerPos;
+      if((p&&Math.hypot(p.x-x,p.z-z)<dist)||Date.now()-t0>maxMs){clearInterval(iv);res();}
+    },1000);
+  });
+}
+window.gzAssetBuffer=function(path){
+  if(mem.has(path))return mem.get(path);
+  var isCity=/merged_city\.glb$/.test(path),isTerrain=/terrain_grassland\.glb$/.test(path),isCathedral=/crystal_cathedral\.glb$/.test(path);
+  var heavy=isCity||isTerrain||isCathedral;
+  var job=async function(){
+    if(heavy)await waitPlaying();
+    if(isTerrain)await new Promise(function(r){setTimeout(r,6000);});
+    if(isCathedral)await waitNear(-168,118,240,60000);
+    return fetchAsset(path);
+  };
+  var p=heavy?chain.then(job,job):job();
+  if(heavy)chain=p.then(function(){return new Promise(function(r){setTimeout(r,1500);});},function(){});
+  mem.set(path,p);
+  p.then(function(buf){if(buf.byteLength>8*1048576&&mem.get(path)===p)mem.delete(path);},
+         function(){if(mem.get(path)===p)mem.delete(path);});
+  return p;
+};
+window.gzAssetObjectUrl=async function(path,type){
+  var key=path+"|"+(type||"");
+  if(urlMem.has(key))return urlMem.get(key);
+  var buf=await window.gzAssetBuffer(path);
+  var url=URL.createObjectURL(new Blob([buf],{type:type}));
+  if(buf.byteLength<=8*1048576)urlMem.set(key,url);
+  return url;
+};
+/* 預載關鍵小資產：進遊戲後 idle 時先抓交響樂，選單/主城音樂不用等 */
+waitPlaying().then(function(){
+  var idle=window.requestIdleCallback||function(f){setTimeout(f,3000);};
+  idle(function(){window.gzAssetBuffer("assets/bgm/symphony.mp3").catch(function(){});});
+});
+})();
