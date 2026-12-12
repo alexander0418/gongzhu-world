@@ -97,3 +97,70 @@ function init(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
+
+/* v19 開場動畫劇情 + 幹部擊破小劇情 */
+(function(){
+"use strict";
+var SCENES=[
+ {t:"和平的家園",b:"宮主世界本來很和平。星光舞台的歌聲、商店街的笑聲，是居民每天的日常。",c:"linear-gradient(180deg,#2e6db0,#f4e4c4 70%,#5d9a4e)",e:"🏙"},
+ {t:"怪物入侵",b:"那一天，天空裂開了。怪物軍團衝進城市，攤位翻倒，居民四處逃跑——",c:"linear-gradient(180deg,#1a1030,#5a2440 60%,#2a2a35)",e:"👹"},
+ {t:"英雄集結",b:"就在這時，英雄們站了出來。她們正是你將在卡池中相遇的夥伴——用各自的技能擋下怪物，救出居民！",c:"linear-gradient(180deg,#3a2a6b,#a78bfa 65%,#ffd6ec)",e:"🦸"},
+ {t:"九大幹部",b:"怪物軍團由九大幹部率領，盤據在主世界邊緣：Rank 1 到 Rank 9，一個比一個兇悍。",c:"linear-gradient(180deg,#101018,#3a3a55 70%,#14141f)",e:"👑"},
+ {t:"真正的老大",b:"而幹部們的老大，藏在 20 等才能開啟的星球上。打倒幹部，你才有資格挑戰牠。",c:"linear-gradient(180deg,#050510,#241040 60%,#000)",e:"🌌"},
+ {t:"醒來吧，英雄",b:"你在星光舞台旁醒來。居民把希望交給你——第一個任務，已經在等你了。",c:"linear-gradient(180deg,#7fb2dd,#ffe9c9 70%,#77ad5e)",e:"🌅"}
+];
+function accounts(){try{return JSON.parse(localStorage.getItem("gongzhu-url-accounts-v1")||"{}")}catch(e){return{}}}
+function playIntro(done){
+ var i=0,ov=document.createElement("div");
+ ov.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:inherit;text-align:center;padding:24px;transition:background 1s";
+ ov.innerHTML='<div id="gz-in-e" style="font-size:84px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6));animation:gzFloat 2.4s ease-in-out infinite"></div>'
+ +'<h1 id="gz-in-t" style="font-size:34px;margin:18px 0 10px;text-shadow:0 3px 14px rgba(0,0,0,.7)"></h1>'
+ +'<p id="gz-in-b" style="max-width:560px;font-size:17px;line-height:1.8;min-height:92px;text-shadow:0 2px 10px rgba(0,0,0,.8)"></p>'
+ +'<div style="display:flex;gap:12px;margin-top:10px"><button id="gz-in-next" style="padding:12px 34px;border-radius:999px;border:2px solid #f6c453;background:linear-gradient(90deg,#ff8fc0,#a78bfa);color:#fff;font-size:16px;font-weight:900;cursor:pointer">下一幕</button>'
+ +'<button id="gz-in-skip" style="padding:12px 24px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.35);color:#fff;font-size:15px;cursor:pointer">跳過</button></div>'
+ +'<style>@keyframes gzFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}</style>';
+ document.body.appendChild(ov);
+ var timer=null;
+ function show(){
+   var sc=SCENES[i];ov.style.background=sc.c;
+   ov.querySelector("#gz-in-e").textContent=sc.e;
+   ov.querySelector("#gz-in-t").textContent=sc.t;
+   var el=ov.querySelector("#gz-in-b"),txt=sc.b,k=0;el.textContent="";
+   clearInterval(timer);timer=setInterval(function(){el.textContent=txt.slice(0,++k);if(k>=txt.length)clearInterval(timer);},34);
+   ov.querySelector("#gz-in-next").textContent=i===SCENES.length-1?"開始冒險":"下一幕";
+ }
+ function end(){clearInterval(timer);ov.remove();if(done)done();}
+ ov.querySelector("#gz-in-next").onclick=function(){if(++i>=SCENES.length)end();else show();};
+ ov.querySelector("#gz-in-skip").onclick=end;
+ show();
+}
+function cadreScene(rank){
+ var ov=document.createElement("div");
+ ov.style.cssText="position:fixed;inset:0;z-index:9998;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(58,42,107,.92),rgba(5,5,16,.97));color:#fff;text-align:center;padding:24px";
+ ov.innerHTML='<div style="font-size:72px">👑</div><h1 style="font-size:30px;margin:14px 0">幹部 Rank '+rank+' 擊破！</h1>'
+ +'<p style="max-width:520px;line-height:1.8">遠方的星球傳來低吼——老大感覺到了。居民們歡呼著，你離真相又近了一步。</p>'
+ +'<button style="margin-top:16px;padding:12px 34px;border-radius:999px;border:2px solid #f6c453;background:linear-gradient(90deg,#ff8fc0,#a78bfa);color:#fff;font-weight:900;cursor:pointer">繼續冒險</button>';
+ ov.querySelector("button").onclick=function(){ov.remove();};
+ document.body.appendChild(ov);
+}
+function maxClears(){var a=accounts().accounts||{},m=0;Object.values(a).forEach(function(x){m=Math.max(m,(x.save&&x.save.bossClears)||0)});return m;}
+function init(){
+ var last=maxClears();
+ setInterval(function(){var c=maxClears();if(c>last){last=c;cadreScene(c);}else last=Math.max(last,c);},4000);
+ var tries=0,iv=setInterval(function(){
+   tries++;
+   var hud=/選單/.test(document.body.innerText||"");
+   if(hud){
+     clearInterval(iv);
+     var a=accounts().accounts||{},names=Object.keys(a);
+     var isNew=names.some(function(n){var s=a[n].save||{};return (s.level||1)<=2&&!(s.bossClears>0);});
+     if(isNew&&!localStorage.getItem("gz-intro-seen")){
+       localStorage.setItem("gz-intro-seen","1");
+       setTimeout(function(){playIntro();},600);
+     }
+   }
+   if(tries>120)clearInterval(iv);
+ },1000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
