@@ -180,3 +180,10 @@ CC0 法律文字：https://creativecommons.org/publicdomain/zero/1.0/
 - 根因：v28 移除叢林後，6 隻叢林怪（毒蛙／森蚺／獵蛛／獨角甲蟲／毒菇王／藤蔓哥布林）定義改 `region:"none"` 保留供 Boss 小怪與存檔相容，但 `spawnMonsters()`（assets/game.js 第 6851 行）仍逐隻生成，生成中心表 `none:[]` 是空陣列，取中心點得到 `undefined` 再讀座標直接拋 TypeError；引擎建構中斷，載入畫面就卡在 92% 進不了登入。fallback 另有 `pi["none"].teleport` 同樣會崩。
 - 修復：`spawnMonsters()` 跳過沒有生成中心的 region（`if(!r||!r.length)continue`），叢林怪照 v28 設計不生成、定義保留；fallback 改 `(pi[o.region]??pi.jungle).teleport`，未知 region 退西南地標區不崩潰。叢林怪在怪物表最後，跳過不影響其他怪物生成位置與精英／巨型節奏。
 - 版本標記 `20261212-junglespawn-v31`（index.html 資產 query 同步更新，避免瀏覽器快取舊 game.js）。
+
+## v32 交響樂 BGM 恢復（2026-12-12）
+
+- 根因：交響樂檔案（Dvořák 新世界交響曲 Largo）線上完整，但 GitHub 版 BGM 以 base64 文字懶載入，音訊在使用者手勢之後才非同步載入完成並呼叫播放，手機瀏覽器自動播放政策拒絕播放且錯誤被吞掉，之後沒有重試機制，導致一般畫面／選單交響樂消失。
+- 修復：BGM 播放被拒或暫停時，下一次點按／觸控／按鍵手勢自動重試播放目前曲目；選單、抽卡與一般畫面同為同一首交響樂時保留播放位置續播、不重啟、不突兀切歌。切到開車歌單、Boss 戰鬥曲（Pantheon aura 只在 Boss 進場後播放、結束停止）或酒屋音樂時仍先淡出舊曲，同一時間只播一首、不重疊。
+- 補回 staging 缺漏的 symphony／pantheon／only-human／kpop-dance 四首 BGM base64 檔，與線上版本一致。
+- 版本標記 `20261212-symphony-v32`。
