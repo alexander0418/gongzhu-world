@@ -111,28 +111,55 @@ var SCENES=[
 ];
 function accounts(){try{return JSON.parse(localStorage.getItem("gongzhu-url-accounts-v1")||"{}")}catch(e){return{}}}
 function playIntro(done){
+ /* v24 Blender 3D開場動畫：影片+字幕打字機+可跳過，載入失敗退回分鏡 */
+ var ov=document.createElement("div");
+ ov.style.cssText="position:fixed;inset:0;z-index:9999;background:#000;color:#fff;font-family:inherit";
+ ov.innerHTML='<video id="gz-in-v" playsinline style="width:100%;height:100%;object-fit:cover"></video>'
+ +'<div style="position:absolute;left:0;right:0;bottom:8%;text-align:center;padding:0 24px;pointer-events:none">'
+ +'<h1 id="gz-in-t" style="font-size:30px;margin:0 0 8px;text-shadow:0 3px 14px #000"></h1>'
+ +'<p id="gz-in-b" style="max-width:640px;margin:0 auto;font-size:17px;line-height:1.8;min-height:62px;text-shadow:0 2px 10px #000"></p></div>'
+ +'<button id="gz-in-skip" style="position:absolute;top:18px;right:18px;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);color:#fff;font-size:15px;cursor:pointer">跳過</button>'
+ +'<div id="gz-in-load" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px">3D 開場動畫載入中…</div>';
+ document.body.appendChild(ov);
+ var vid=ov.querySelector("#gz-in-v"),timer=null,seg=-1,ended=false;
+ function end(){if(ended)return;ended=true;clearInterval(timer);try{vid.pause();}catch(e){}ov.remove();if(done)done();}
+ ov.querySelector("#gz-in-skip").onclick=end;
+ vid.onended=end;
+ function subtitle(){
+   var t=vid.currentTime||0,i=Math.min(SCENES.length-1,Math.floor(t/4.7));
+   if(i===seg)return;seg=i;var sc=SCENES[i];
+   ov.querySelector("#gz-in-t").textContent=sc.t;
+   var el=ov.querySelector("#gz-in-b"),txt=sc.b,k=0;el.textContent="";
+   clearInterval(timer);timer=setInterval(function(){el.textContent=txt.slice(0,++k);if(k>=txt.length)clearInterval(timer);},34);
+ }
+ vid.ontimeupdate=subtitle;
+ if(window.gzAssetObjectUrl){
+   window.gzAssetObjectUrl("assets/intro.mp4","video/mp4").then(function(url){
+     vid.src=url;ov.querySelector("#gz-in-load").remove();
+     var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){vid.muted=true;vid.play();});
+     subtitle();
+   }).catch(function(){ov.remove();playIntroScenes(done);});
+ }else{ov.remove();playIntroScenes(done);}
+}
+function playIntroScenes(done){
  var i=0,ov=document.createElement("div");
  ov.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:inherit;text-align:center;padding:24px;transition:background 1s";
- ov.innerHTML='<div id="gz-in-e" style="font-size:84px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6));animation:gzFloat 2.4s ease-in-out infinite"></div>'
- +'<h1 id="gz-in-t" style="font-size:34px;margin:18px 0 10px;text-shadow:0 3px 14px rgba(0,0,0,.7)"></h1>'
- +'<p id="gz-in-b" style="max-width:560px;font-size:17px;line-height:1.8;min-height:92px;text-shadow:0 2px 10px rgba(0,0,0,.8)"></p>'
+ ov.innerHTML='<div id="gz-in-e" style="font-size:84px;animation:gzFloat 2.4s ease-in-out infinite"></div>'
+ +'<h1 id="gz-in-t" style="font-size:34px;margin:18px 0 10px"></h1>'
+ +'<p id="gz-in-b" style="max-width:560px;font-size:17px;line-height:1.8;min-height:92px"></p>'
  +'<div style="display:flex;gap:12px;margin-top:10px"><button id="gz-in-next" style="padding:12px 34px;border-radius:999px;border:2px solid #f6c453;background:linear-gradient(90deg,#ff8fc0,#a78bfa);color:#fff;font-size:16px;font-weight:900;cursor:pointer">下一幕</button>'
  +'<button id="gz-in-skip" style="padding:12px 24px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.35);color:#fff;font-size:15px;cursor:pointer">跳過</button></div>'
  +'<style>@keyframes gzFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}</style>';
  document.body.appendChild(ov);
  var timer=null;
- function show(){
-   var sc=SCENES[i];ov.style.background=sc.c;
-   ov.querySelector("#gz-in-e").textContent=sc.e;
-   ov.querySelector("#gz-in-t").textContent=sc.t;
+ function show(){var sc=SCENES[i];ov.style.background=sc.c;
+   ov.querySelector("#gz-in-e").textContent=sc.e;ov.querySelector("#gz-in-t").textContent=sc.t;
    var el=ov.querySelector("#gz-in-b"),txt=sc.b,k=0;el.textContent="";
    clearInterval(timer);timer=setInterval(function(){el.textContent=txt.slice(0,++k);if(k>=txt.length)clearInterval(timer);},34);
-   ov.querySelector("#gz-in-next").textContent=i===SCENES.length-1?"開始冒險":"下一幕";
- }
+   ov.querySelector("#gz-in-next").textContent=i===SCENES.length-1?"開始冒險":"下一幕";}
  function end(){clearInterval(timer);ov.remove();if(done)done();}
  ov.querySelector("#gz-in-next").onclick=function(){if(++i>=SCENES.length)end();else show();};
- ov.querySelector("#gz-in-skip").onclick=end;
- show();
+ ov.querySelector("#gz-in-skip").onclick=end;show();
 }
 function cadreScene(rank){
  var ov=document.createElement("div");
@@ -169,8 +196,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
 "use strict";
 var NPCS=[
- {id:"baker",x:19,z:11,name:"麥香麵包屋・小麥",region:/主城|舞台|城市/,face:"🧑‍🍳",lines:["剛出爐的麵包最香了！你也是來保衛家園的英雄嗎？","聽說精英怪都躲在離舞台很遠的地方，新手先在城外練功就好。"],intel:"情報：精英與巨型怪遠離舞台，新手區安全。",choices:[["麵包好香！","嘿嘿，送你一個，路上吃。"],["最近有怪嗎？","城外有狼和哥布林，別跑太遠喔。"]]},
- {id:"lili",x:-19,z:13,name:"魅魔酒屋・莉莉絲",region:/主城|舞台|城市/,face:"😈",lines:["哎呀，新面孔～來杯蜜桃氣泡飲嗎？","幹部們的傳送陣在地圖最邊緣一圈，要依序挑戰喔。"],intel:"情報：10 國 Boss 傳送陣在地圖邊緣，依序解鎖。",choices:[["來一杯","好眼光，這杯算你便宜。"],["幹部在哪？","邊緣一圈，Rank 1 先打。"]]},
+ {id:"baker",x:-13,z:-17,name:"麥香麵包屋・小麥",region:/主城|舞台|城市/,face:"🧑‍🍳",lines:["剛出爐的麵包最香了！你也是來保衛家園的英雄嗎？","聽說精英怪都躲在離舞台很遠的地方，新手先在城外練功就好。"],intel:"情報：精英與巨型怪遠離舞台，新手區安全。",choices:[["麵包好香！","嘿嘿，送你一個，路上吃。"],["最近有怪嗎？","城外有狼和哥布林，別跑太遠喔。"]]},
+ {id:"lili",x:-2,z:-17,name:"魅魔酒屋・莉莉絲",region:/主城|舞台|城市/,face:"😈",lines:["哎呀，新面孔～來杯蜜桃氣泡飲嗎？","幹部們的傳送陣在地圖最邊緣一圈，要依序挑戰喔。"],intel:"情報：10 國 Boss 傳送陣在地圖邊緣，依序解鎖。",choices:[["來一杯","好眼光，這杯算你便宜。"],["幹部在哪？","邊緣一圈，Rank 1 先打。"]]},
  {id:"surfer",x:-720,z:600,name:"加州衝浪客・阿浪",region:/加州|沙灘|海/,face:"🏄",lines:["今天浪超好！等浪來了站上去，超爽。","摩天輪可以進去坐，上面看海超美。"],intel:"情報：加州摩天輪可搭乘，海浪會動態推進。",choices:[["教我衝浪","先趴板划水，浪來再站！"],["海邊安全嗎？","救生員塔附近最安全。"]]},
  {id:"guide",x:124,z:9,name:"101 導遊・小臺",region:/101|主城|城市/,face:"🧭",lines:["歡迎來到台北101！電梯可以上觀景台，還能看阻尼器金球。","金球會慢慢擺動，颱風天擺得更大喔。"],intel:"情報：101 電梯停靠大廳、阻尼器層、觀景台。",choices:[["金球是什麼？","風阻尼器，讓大樓不晃的寶貝。"],["觀景台在哪？","搭電梯到最上面。"]]},
  {id:"hunter",x:150,z:-118,name:"山區獵人・老岩",region:/山|岩/,face:"🧔",lines:["山坡慢慢爬，小坡都上得去，太陡的別硬闖。","突破素材要打小怪、精英、巨型各掉一種。"],intel:"情報：70→80 突破素材分別由小怪/精英/巨型掉落。",choices:[["爬山技巧？","貼著坡走，別跳。"],["素材哪打？","三種怪各掉一種。"]]},
