@@ -164,3 +164,100 @@ function init(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
+
+/* v20 NPC 聊天 + 手機 + 情報 */
+(function(){
+"use strict";
+var NPCS=[
+ {id:"baker",name:"麥香麵包屋・小麥",region:/主城|舞台|城市/,face:"🧑‍🍳",lines:["剛出爐的麵包最香了！你也是來保衛家園的英雄嗎？","聽說精英怪都躲在離舞台很遠的地方，新手先在城外練功就好。"],intel:"情報：精英與巨型怪遠離舞台，新手區安全。",choices:[["麵包好香！","嘿嘿，送你一個，路上吃。"],["最近有怪嗎？","城外有狼和哥布林，別跑太遠喔。"]]},
+ {id:"lili",name:"魅魔酒屋・莉莉絲",region:/主城|舞台|城市/,face:"😈",lines:["哎呀，新面孔～來杯蜜桃氣泡飲嗎？","幹部們的傳送陣在地圖最邊緣一圈，要依序挑戰喔。"],intel:"情報：10 國 Boss 傳送陣在地圖邊緣，依序解鎖。",choices:[["來一杯","好眼光，這杯算你便宜。"],["幹部在哪？","邊緣一圈，Rank 1 先打。"]]},
+ {id:"surfer",name:"加州衝浪客・阿浪",region:/加州|沙灘|海/,face:"🏄",lines:["今天浪超好！等浪來了站上去，超爽。","摩天輪可以進去坐，上面看海超美。"],intel:"情報：加州摩天輪可搭乘，海浪會動態推進。",choices:[["教我衝浪","先趴板划水，浪來再站！"],["海邊安全嗎？","救生員塔附近最安全。"]]},
+ {id:"guide",name:"101 導遊・小臺",region:/101|主城|城市/,face:"🧭",lines:["歡迎來到台北101！電梯可以上觀景台，還能看阻尼器金球。","金球會慢慢擺動，颱風天擺得更大喔。"],intel:"情報：101 電梯停靠大廳、阻尼器層、觀景台。",choices:[["金球是什麼？","風阻尼器，讓大樓不晃的寶貝。"],["觀景台在哪？","搭電梯到最上面。"]]},
+ {id:"hunter",name:"山區獵人・老岩",region:/山|岩/,face:"🧔",lines:["山坡慢慢爬，小坡都上得去，太陡的別硬闖。","突破素材要打小怪、精英、巨型各掉一種。"],intel:"情報：70→80 突破素材分別由小怪/精英/巨型掉落。",choices:[["爬山技巧？","貼著坡走，別跳。"],["素材哪打？","三種怪各掉一種。"]]},
+ {id:"fisher",name:"叢林漁夫・阿森",region:/叢林|森林/,face:"🎣",lines:["叢林的河魚最肥，橋後小徑現在好走多了。","巨型怪至少要三次大招，別硬碰。"],intel:"情報：巨型怪需至少三次大招，精英大招不一定秒。",choices:[["魚好吃嗎？","烤起來超香！"],["巨型怪強嗎？","超強，裝備夠再打。"]]},
+ {id:"skater",name:"賽車手・紅焰",region:/賽車|霓虹/,face:"🏎",lines:["有車就能跑賽道，不用等限定車。","檢查點要全過，抄近路不算圈速喔。"],intel:"情報：賽車星球有車就能跑，3 檢查點防抄近路。",choices:[["怎麼加速？","加速鍵噴射，FOV 會拉開。"],["最佳圈速？","存檔會記住你的紀錄。"]]},
+ {id:"shooter",name:"籃球射手・小紅",region:/籃球/,face:"🏀",lines:["長按投籃，放開停在綠區就進，2K 式的手感。","挑戰我五個定點，贏了給你抽卡卷。"],intel:"情報：籃球挑戰贏小紅得 1 張抽卡卷。",choices:[["綠區在哪？","投籃條正中間。"],["來挑戰","好，五個定點輪流投！"]]}
+];
+function load(){try{return JSON.parse(localStorage.getItem("gz-npc-v20")||"{}")}catch(e){return{}}}
+function save(s){localStorage.setItem("gz-npc-v20",JSON.stringify(s));}
+var state=load();state.met=state.met||{};state.aff=state.aff||{};state.intel=state.intel||[];state.msgs=state.msgs||{};
+function regionText(){return (document.body.innerText||"").slice(0,800);}
+function panel(html){
+ var ov=document.createElement("div");
+ ov.style.cssText="position:fixed;inset:0;z-index:9997;background:rgba(8,10,24,.72);display:flex;align-items:center;justify-content:center;padding:16px";
+ ov.innerHTML='<div style="width:min(430px,94vw);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#241a4d,#171233);border:2px solid #f6c453;border-radius:26px;color:#fff;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+html+'</div>';
+ ov.addEventListener("click",function(e){if(e.target===ov)ov.remove();});
+ document.body.appendChild(ov);return ov;
+}
+function typewrite(el,txt){var k=0;el.textContent="";var t=setInterval(function(){el.textContent=txt.slice(0,++k);if(k>=txt.length)clearInterval(t);},30);}
+function chatFace(npc){
+ state.met[npc.id]=1;save(state);
+ var ov=panel('<div style="text-align:center"><div id="gz-face" style="font-size:76px;animation:gzBob 1.6s ease-in-out infinite">'+npc.face+'</div>'
+ +'<h2 style="margin:6px 0">'+npc.name+'</h2><div style="color:#ffd6ec;font-size:13px">好感度 '+(state.aff[npc.id]||0)+'</div>'
+ +'<p id="gz-line" style="min-height:64px;line-height:1.8;text-align:left;background:rgba(255,255,255,.08);border-radius:16px;padding:12px"></p>'
+ +'<div id="gz-choices" style="display:flex;flex-direction:column;gap:8px"></div>'
+ +'<button id="gz-close" style="margin-top:12px;padding:10px 26px;border-radius:999px;border:1px solid #f6c453;background:transparent;color:#fff;cursor:pointer">結束聊天</button></div>'
+ +'<style>@keyframes gzBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}</style>');
+ typewrite(ov.querySelector("#gz-line"),npc.lines.join(" "));
+ if(state.intel.indexOf(npc.intel)<0){state.intel.push(npc.intel);save(state);}
+ var box=ov.querySelector("#gz-choices");
+ npc.choices.forEach(function(ch){
+   var b=document.createElement("button");b.textContent=ch[0];
+   b.style.cssText="padding:11px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:15px";
+   b.onclick=function(){state.aff[npc.id]=(state.aff[npc.id]||0)+1;save(state);
+     ov.querySelector("#gz-face").style.transform="scale(1.18)";
+     typewrite(ov.querySelector("#gz-line"),ch[1]+"（情報已記進手機筆記）");};
+   box.appendChild(b);
+ });
+ ov.querySelector("#gz-close").onclick=function(){ov.remove();};
+}
+function phone(){
+ var met=NPCS.filter(function(n){return state.met[n.id];});
+ var html='<h2 style="margin:0 0 4px">📱 宮主手機</h2><div style="color:#ffd6ec;font-size:13px;margin-bottom:12px">當面聊過的 NPC 才能傳訊息</div>';
+ if(!met.length)html+='<p style="line-height:1.8">還沒有聯絡人。先在各地找 NPC 當面聊天吧！</p>';
+ met.forEach(function(n){html+='<button data-id="'+n.id+'" style="display:flex;gap:10px;align-items:center;width:100%;padding:12px;margin:6px 0;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:15px"><span style="font-size:28px">'+n.face+'</span>'+n.name+'<span style="margin-left:auto;color:#ffd6ec">好感 '+(state.aff[n.id]||0)+'</span></button>';});
+ html+='<h3 style="margin:16px 0 6px">情報筆記</h3>';
+ html+=state.intel.length?state.intel.map(function(x){return '<div style="background:rgba(255,255,255,.08);border-radius:12px;padding:10px;margin:6px 0;line-height:1.6">'+x+'</div>';}).join(""):'<p>還沒有情報。</p>';
+ html+='<button id="gz-pclose" style="margin-top:12px;padding:10px 26px;border-radius:999px;border:1px solid #f6c453;background:transparent;color:#fff;cursor:pointer">關閉手機</button>';
+ var ov=panel(html);
+ ov.querySelector("#gz-pclose").onclick=function(){ov.remove();};
+ ov.querySelectorAll("[data-id]").forEach(function(b){b.onclick=function(){ov.remove();message(NPCS.find(function(n){return n.id===b.dataset.id;}));};});
+}
+function message(npc){
+ state.msgs[npc.id]=state.msgs[npc.id]||[];
+ var ov=panel('<h2 style="margin:0">'+npc.face+' '+npc.name+'</h2><div id="gz-msgs" style="min-height:220px;max-height:46vh;overflow:auto;margin:12px 0;display:flex;flex-direction:column;gap:8px"></div>'
+ +'<div style="display:flex;gap:8px"><input id="gz-in" placeholder="輸入訊息…" style="flex:1;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff"><button id="gz-send" style="padding:12px 18px;border-radius:14px;border:none;background:linear-gradient(90deg,#ff8fc0,#a78bfa);color:#fff;font-weight:900;cursor:pointer">送出</button></div>'
+ +'<button id="gz-mclose" style="margin-top:12px;padding:9px 22px;border-radius:999px;border:1px solid #f6c453;background:transparent;color:#fff;cursor:pointer">返回</button>');
+ var box=ov.querySelector("#gz-msgs");
+ function render(){box.innerHTML=state.msgs[npc.id].map(function(m){
+   return '<div style="align-self:'+(m.me?'flex-end':'flex-start')+';max-width:80%;background:'+(m.me?'linear-gradient(90deg,#ff8fc0,#a78bfa)':'rgba(255,255,255,.14)')+';border-radius:16px;padding:10px 13px;line-height:1.6">'+m.t+(m.me?'<div style="font-size:11px;opacity:.85;text-align:right">已讀</div>':'')+'</div>';}).join("");
+   box.scrollTop=box.scrollHeight;}
+ render();
+ ov.querySelector("#gz-send").onclick=function(){
+   var inp=ov.querySelector("#gz-in"),v=inp.value.trim();if(!v)return;inp.value="";
+   state.msgs[npc.id].push({me:1,t:v});save(state);render();
+   var ty=document.createElement("div");ty.textContent=npc.name+" 輸入中…";ty.style.cssText="color:#ffd6ec;font-size:13px";box.appendChild(ty);
+   setTimeout(function(){ty.remove();
+     state.msgs[npc.id].push({me:0,t:npc.lines[Math.floor(Math.random()*npc.lines.length)]});
+     state.aff[npc.id]=(state.aff[npc.id]||0)+1;save(state);render();},1300);
+ };
+ ov.querySelector("#gz-mclose").onclick=function(){ov.remove();phone();};
+}
+function init(){
+ var bar=document.createElement("div");
+ bar.style.cssText="position:fixed;right:12px;bottom:118px;z-index:9996;display:flex;flex-direction:column;gap:8px";
+ bar.innerHTML='<button id="gz-talk" style="padding:11px 16px;border-radius:999px;border:2px solid #f6c453;background:linear-gradient(90deg,#ff8fc0,#a78bfa);color:#fff;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)">💬 附近居民</button>'
+ +'<button id="gz-phone" style="padding:11px 16px;border-radius:999px;border:2px solid #f6c453;background:#241a4d;color:#fff;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)">📱 手機</button>';
+ document.body.appendChild(bar);
+ bar.querySelector("#gz-phone").onclick=phone;
+ bar.querySelector("#gz-talk").onclick=function(){
+   var txt=regionText(),near=NPCS.filter(function(n){return n.region.test(txt);});
+   if(!near.length)near=NPCS.slice(0,2);
+   var html='<h2 style="margin:0 0 10px">附近居民</h2>'+near.map(function(n){
+     return '<button data-id="'+n.id+'" style="display:flex;gap:10px;align-items:center;width:100%;padding:12px;margin:6px 0;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:15px"><span style="font-size:28px">'+n.face+'</span>'+n.name+(state.met[n.id]?'<span style="margin-left:auto;color:#ffd6ec">已認識</span>':'')+'</button>';}).join("");
+   var ov=panel(html);
+   ov.querySelectorAll("[data-id]").forEach(function(b){b.onclick=function(){ov.remove();chatFace(NPCS.find(function(n){return n.id===b.dataset.id;}));};});
+ };
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
