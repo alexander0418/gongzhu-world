@@ -4242,6 +4242,7 @@ function gzBuildModel(buf){
       side:jt
     });
     if(m.normalTexture&&mat.normalScale)mat.normalScale.set(m.normalTexture.scale||1,m.normalTexture.scale||1);
+    if(pbr.baseColorFactor&&pbr.baseColorFactor[3]!=null&&pbr.baseColorFactor[3]<1){mat.transparent=!0;mat.opacity=pbr.baseColorFactor[3];mat.depthWrite=!1}
     if(m.emissiveFactor&&(m.emissiveFactor[0]||m.emissiveFactor[1]||m.emissiveFactor[2])){
       mat.emissive=new Mt(m.emissiveFactor[0],m.emissiveFactor[1],m.emissiveFactor[2]);mat.emissiveIntensity=1;
     }
@@ -5430,6 +5431,15 @@ window.gzAssetBuffer("assets/buildings/european_town_row.glb").then((buf)=>{
     let rf=new j(new Ut(widths[i]*0.72,1.9,4),new Qe({color:y[i],roughness:0.65}));rf.position.set(centers[i]-1,heights[i]+0.95,-23.2),rf.rotation.y=Math.PI/4,rf.castShadow=!0,fb.add(rf)}
   n.add(fb);this.gzTownRow=fb;
 });
+/* 合併城市 v12：夢幻城市+星光舞台放主城中心（懶載入、失敗保留原主城不黑屏、不進距離剔除） */
+this.gzMergedCity=null;this.gzMergedCityLoaded=!1;
+setTimeout(()=>{window.gzAssetBuffer("assets/buildings/merged_city.glb").then((buf)=>{
+  let model=gzBuildModel(buf),g=model.group;
+  g.position.set(0,0.05,0);g.scale.setScalar(0.55);g.userData.gzCullRadius=100000;
+  g.traverse((o)=>{o.frustumCulled=!1;if(o.isMesh){o.castShadow=!1;o.receiveShadow=!0}});
+  n.add(g);this.gzMergedCity=g;this.gzMergedCityLoaded=!0;
+}).catch((err)=>{try{console.warn("merged city load failed, keep original city",err)}catch(e){}})},600);
+
 for(let _=0;_<10;_++){let w=_/10*Math.PI*2,E=Math.cos(w)*15.5,M=Math.sin(w)*15.5,C=new j(new Wt(0.07,0.09,3.6,8),new Qe({color:"#4a3560",roughness:0.6}));C.position.set(E,1.8,M),n.add(C);let R=new j(new Jn(0.3,14,10),new Qe({color:"#fff3b8",emissive:"#ffd166",emissiveIntensity:1.1}));R.position.set(E,3.75,M),n.add(R);let H=new j(new da(0.85,1.7),new Qe({color:_%2?"#ff6fb5":"#7c5cff",side:jt,roughness:0.7}));H.position.set(E*0.96,2.6,M*0.96),H.rotation.y=-w,n.add(H)}let v=new j(new Wt(2.6,2.9,0.8,24),new Qe({color:"#cfc8f5",roughness:0.5}));v.position.set(13,0.4,-11),v.castShadow=!0,n.add(v);let g=new j(new Wt(2.35,2.35,0.18,24),new Qe({color:"#7ee7ff",emissive:"#7ee7ff",emissiveIntensity:0.55,roughness:0.15,transparent:!0,opacity:0.92}));g.position.set(13,0.82,-11),n.add(g),this.waterSurfaces.push(g);let m=new j(new Wt(0.16,0.3,1.7,10),new Qe({color:"#cfc8f5",roughness:0.5}));m.position.set(13,1.4,-11),n.add(m);let b=new j(new Jn(0.34,14,10),new Qe({color:"#7ee7ff",emissive:"#7ee7ff",emissiveIntensity:0.5,transparent:!0,opacity:0.9}));b.position.set(13,2.5,-11),b.name="fountainDrop",n.add(b),this.shrineCrystals.push(b);for(let _=0;_<4;_++){let w=new Ze,E=new j(new xn(2.6,1.05,1.3),new Qe({color:"#a97a52",roughness:0.85}));E.position.y=0.53,E.castShadow=!0,w.add(E);let M=new j(new Ut(2.1,1,4),new Qe({color:y[_%y.length],roughness:0.65}));M.position.y=2.5,M.rotation.y=Math.PI/4,w.add(M);for(let R of[-1,1]){let H=new j(new Wt(0.06,0.06,2.1,7),new Qe({color:"#7a5238",roughness:0.85}));H.position.set(R*1.2,1.05,0.55),w.add(H)}for(let R=0;R<4;R++){let H=new j(new Jn(0.24,10,8),new Qe({color:["#ff8a5f","#ffd166","#9dffb0","#ff6fb5"][R],roughness:0.6}));H.position.set(-0.9+R*0.6,1.25,0.15),w.add(H)}let C=0.7+_*0.55;w.position.set(Math.cos(C)*20.5,0,Math.sin(C)*20.5),w.rotation.y=-C-Math.PI/2,n.add(w);
 /* 星光舞台旁攤販 NPC 人偶：站在攤位後面，可互動交易（舞台在中央、攤販在南側弧線、排屋在北側當背景，不互相遮擋） */
 let vendor=NPCS[13+_];
@@ -6460,6 +6470,7 @@ if(pos.x>minX&&pos.x<maxX&&pos.z>minZ&&pos.z<maxZ){let px=Math.min(pos.x-minX,ma
 if(px<pz)pos.x=pos.x-minX<maxX-pos.x?minX:maxX;else pos.z=pos.z-minZ<maxZ-pos.z?minZ:maxZ;hit=!0}
 for(let c of[[-0.24,-18.93,0.55],[1.59,-18.93,0.55],[-9.15,-18.23,0.35],[-3.75,-18.23,0.35],[2.73,-18.23,0.35],[7.8,-18.23,0.35],[15.68,13.21,1.5],[6.47,19.45,1.5],[-4.66,19.96,1.5],[-14.41,14.61,1.5]]){
 let dx=pos.x-c[0],dz=pos.z-c[1],d=Math.hypot(dx,dz),min=c[2]+r;if(d<min&&d>0.001){pos.x=c[0]+dx/d*min,pos.z=c[1]+dz/d*min,hit=!0}}}
+if(this.gzMergedCityLoaded&&!(pos.y!==void 0&&pos.y>4.2)){for(let c of [[-9.73,-6.81,1.15],[-11.16,4.06,1.15],[-9.96,6.47,1.15],[-8.25,8.55,1.15],[-6.12,10.18,1.15],[-3.67,11.3,1.15],[3.67,11.3,1.15],[6.12,10.18,1.15],[8.25,8.55,1.15],[9.96,6.47,1.15],[11.16,4.06,1.15],[9.73,-6.81,1.15],[19.8,6.33,2.7],[19.8,-6.33,2.7],[25.85,6.33,2.7],[25.85,-6.33,2.7],[31.9,6.33,2.7],[31.9,-6.33,2.7],[37.95,6.33,2.7],[37.95,-6.33,2.7],[44.0,6.33,2.7],[44.0,-6.33,2.7],[6.33,-19.8,2.7],[-6.32,-19.8,2.7],[6.33,-25.85,2.7],[-6.32,-25.85,2.7],[6.33,-31.9,2.7],[-6.32,-31.9,2.7],[6.33,-37.95,2.7],[-6.32,-37.95,2.7],[6.33,-44.0,2.7],[-6.32,-44.0,2.7],[-19.8,-6.33,2.7],[-19.8,6.32,2.7],[-25.85,-6.33,2.7],[-25.85,6.32,2.7],[-31.9,-6.33,2.7],[-31.9,6.32,2.7],[-37.95,-6.33,2.7],[-37.95,6.32,2.7],[-44.0,-6.33,2.7],[-44.0,6.32,2.7],[-6.33,19.8,2.7],[6.32,19.8,2.7],[-6.33,25.85,2.7],[6.32,25.85,2.7],[-6.33,31.9,2.7],[6.32,31.9,2.7],[-6.33,37.95,2.7],[6.32,37.95,2.7],[-6.33,44.0,2.7],[6.32,44.0,2.7],[15.13,-13.48,3.4],[-15.68,-14.03,2.2],[23.1,9.62,1.2],[27.23,9.62,1.2],[31.35,9.62,1.2],[23.1,14.3,1.2],[27.23,14.3,1.2],[31.35,14.3,1.2]]){let dx=pos.x-c[0],dz=pos.z-c[1],d=Math.hypot(dx,dz),min=c[2]+r;if(d<min&&d>0.001){pos.x=c[0]+dx/d*min,pos.z=c[1]+dz/d*min,hit=!0}}}
 if(pos.y!==void 0&&pos.y>4.2)return hit;for(let h of this.houses??[]){if(h.gzTown)continue;if(Math.hypot(pos.x-h.x,pos.z-h.z)>9)continue;let L=this.houseLocal(h,pos.x,pos.z),lx=L.x,lz=L.z,doorway=Math.abs(lx)<0.52&&lz>1.4;
 if(Math.abs(lx)<2.62&&Math.abs(lz)<2.32){lx=Math.max(-2.62+r,Math.min(2.62-r,lx));let zMax=h.doorOpen&&Math.abs(lx)<0.52?4.5:2.32-r;lz=Math.max(-2.32+r,Math.min(zMax,lz));
 for(let f of[[-1.35,0.55,1.05],[1.55,-0.55,0.9],[-2.05,-1.55,0.95],[1.75,-2.2,0.75],[2.3,1.7,0.62]]){let dx=lx-f[0],dz=lz-f[1],d=Math.hypot(dx,dz),min=f[2]+r*0.7;if(d<min&&d>0.001){lx=f[0]+dx/d*min,lz=f[1]+dz/d*min}}}
