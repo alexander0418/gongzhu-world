@@ -12,23 +12,20 @@ var REGIONS=[
  [/主城|舞台|101|城市/,"rgba(210,225,240,0.05)"]
 ];
 function init(){
- /* v22: 移除常駐「附近居民」按鈕（擋視線）；走近 NPC 才出現小互動提示。手機改小圓鈕。 */
- var phoneBtn=document.createElement("button");
- phoneBtn.textContent="📱";phoneBtn.title="宮主手機";
- phoneBtn.style.cssText="position:fixed;right:12px;bottom:118px;z-index:9996;width:46px;height:46px;border-radius:50%;border:2px solid #f6c453;background:rgba(36,26,77,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)";
- phoneBtn.onclick=phone;document.body.appendChild(phoneBtn);
- var tip=document.createElement("button");
- tip.style.cssText="position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:9996;display:none;padding:9px 18px;border-radius:999px;border:2px solid #f6c453;background:rgba(36,26,77,.92);color:#fff;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)";
- document.body.appendChild(tip);
- var cur=null;
- tip.onclick=function(){if(cur)chatFace(cur);};
- setInterval(function(){
-   var p=window.__gzPlayerPos;cur=null;
-   if(p){var best=10;
-     NPCS.forEach(function(n){var d=Math.hypot(p.x-n.x,p.z-n.z);if(d<best){best=d;cur=n;}});}
-   if(cur){tip.textContent="💬 跟 "+cur.name.split("・")[1]+" 聊天";tip.style.display="block";}
-   else tip.style.display="none";
- },350);
+ var root=document.querySelector("[data-generated-space-root]")||document.body;
+ var vig=document.createElement("div");vig.id="gz-atmo";
+ vig.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:5;transition:background 1.2s ease;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(10,18,28,0.28) 100%)";
+ document.body.appendChild(vig);
+ var tint=document.createElement("div");tint.id="gz-tint";
+ tint.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:4;mix-blend-mode:soft-light;transition:background 1.2s ease;background:rgba(210,225,240,0.05)";
+ document.body.appendChild(tint);
+ function grade(){
+   var cvs=root.querySelectorAll("canvas");
+   cvs.forEach(function(c){ if(c.width>300) c.style.filter="contrast(1.05) brightness(1.01)"; });
+   var txt=(document.body.innerText||"").slice(0,600);
+   for(var i=0;i<REGIONS.length;i++){ if(REGIONS[i][0].test(txt)){ tint.style.background=REGIONS[i][1]; break; } }
+ }
+ grade(); setInterval(grade,2500);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
@@ -247,20 +244,22 @@ function message(npc){
  ov.querySelector("#gz-mclose").onclick=function(){ov.remove();phone();};
 }
 function init(){
- var bar=document.createElement("div");
- bar.style.cssText="position:fixed;right:12px;bottom:118px;z-index:9996;display:flex;flex-direction:column;gap:8px";
- bar.innerHTML='<button id="gz-talk" style="padding:11px 16px;border-radius:999px;border:2px solid #f6c453;background:linear-gradient(90deg,#ff8fc0,#a78bfa);color:#fff;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)">💬 附近居民</button>'
- +'<button id="gz-phone" style="padding:11px 16px;border-radius:999px;border:2px solid #f6c453;background:#241a4d;color:#fff;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)">📱 手機</button>';
- document.body.appendChild(bar);
- bar.querySelector("#gz-phone").onclick=phone;
- bar.querySelector("#gz-talk").onclick=function(){
-   var txt=regionText(),near=NPCS.filter(function(n){return n.region.test(txt);});
-   if(!near.length)near=NPCS.slice(0,2);
-   var html='<h2 style="margin:0 0 10px">附近居民</h2>'+near.map(function(n){
-     return '<button data-id="'+n.id+'" style="display:flex;gap:10px;align-items:center;width:100%;padding:12px;margin:6px 0;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:15px"><span style="font-size:28px">'+n.face+'</span>'+n.name+(state.met[n.id]?'<span style="margin-left:auto;color:#ffd6ec">已認識</span>':'')+'</button>';}).join("");
-   var ov=panel(html);
-   ov.querySelectorAll("[data-id]").forEach(function(b){b.onclick=function(){ov.remove();chatFace(NPCS.find(function(n){return n.id===b.dataset.id;}));};});
- };
+ /* v22: 移除常駐「附近居民」按鈕（擋視線）；走近 NPC 才出現小互動提示。手機改小圓鈕。 */
+ var phoneBtn=document.createElement("button");
+ phoneBtn.textContent="📱";phoneBtn.title="宮主手機";
+ phoneBtn.style.cssText="position:fixed;right:12px;bottom:118px;z-index:9996;width:46px;height:46px;border-radius:50%;border:2px solid #f6c453;background:rgba(36,26,77,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)";
+ phoneBtn.onclick=phone;document.body.appendChild(phoneBtn);
+ var tip=document.createElement("button");
+ tip.style.cssText="position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:9996;display:none;padding:9px 18px;border-radius:999px;border:2px solid #f6c453;background:rgba(36,26,77,.92);color:#fff;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)";
+ document.body.appendChild(tip);
+ var cur=null;
+ tip.onclick=function(){if(cur)chatFace(cur);};
+ setInterval(function(){
+   var p=window.__gzPlayerPos;cur=null;
+   if(p){var best=10;NPCS.forEach(function(n){var d=Math.hypot(p.x-n.x,p.z-n.z);if(d<best){best=d;cur=n;}});}
+   if(cur){tip.textContent="💬 跟 "+cur.name.split("・")[1]+" 聊天";tip.style.display="block";}
+   else tip.style.display="none";
+ },350);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
