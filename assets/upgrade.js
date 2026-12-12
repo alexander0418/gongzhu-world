@@ -110,8 +110,15 @@ var SCENES=[
  {t:"醒來吧，英雄",b:"你在星光舞台旁醒來。居民把希望交給你——第一個任務，已經在等你了。",c:"linear-gradient(180deg,#7fb2dd,#ffe9c9 70%,#77ad5e)",e:"🌅"}
 ];
 function accounts(){try{return JSON.parse(localStorage.getItem("gongzhu-url-accounts-v1")||"{}")}catch(e){return{}}}
-function playIntro(done){
- /* v24 Blender 3D開場動畫：影片+字幕打字機+可跳過，載入失敗退回分鏡 */
+var BOSS_SCENES=[
+ {t:"星門開啟",b:"帳號 20 等——進階星球的傳送陣，為你開啟了。",c:"",e:""},
+ {t:"進階星球",b:"浮空島與星海之上，幹部們的老大正在等你。",c:"",e:""},
+ {t:"最終Boss",b:"星冠魔王・夜星王現身。打倒九大幹部，才有資格挑戰牠——現在，證明你自己。",c:"",e:""}
+];
+function playIntro(done){ playVideo("assets/intro.mp4",SCENES,4.7,"3D 開場動畫載入中…",function(){playIntroScenes(done);},done); }
+function playBossUnlock(done){ playVideo("assets/boss_unlock.mp4",BOSS_SCENES,4.0,"最終Boss動畫載入中…",null,done); }
+function playVideo(asset,scenes,segSec,loadText,fallback,done){
+ /* Blender 3D動畫：影片+字幕打字機+可跳過 */
  var ov=document.createElement("div");
  ov.style.cssText="position:fixed;inset:0;z-index:9999;background:#000;color:#fff;font-family:inherit";
  ov.innerHTML='<video id="gz-in-v" playsinline style="width:100%;height:100%;object-fit:cover"></video>'
@@ -119,27 +126,27 @@ function playIntro(done){
  +'<h1 id="gz-in-t" style="font-size:30px;margin:0 0 8px;text-shadow:0 3px 14px #000"></h1>'
  +'<p id="gz-in-b" style="max-width:640px;margin:0 auto;font-size:17px;line-height:1.8;min-height:62px;text-shadow:0 2px 10px #000"></p></div>'
  +'<button id="gz-in-skip" style="position:absolute;top:18px;right:18px;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);color:#fff;font-size:15px;cursor:pointer">跳過</button>'
- +'<div id="gz-in-load" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px">3D 開場動畫載入中…</div>';
+ +'<div id="gz-in-load" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px">"+loadText+"</div>';
  document.body.appendChild(ov);
  var vid=ov.querySelector("#gz-in-v"),timer=null,seg=-1,ended=false;
  function end(){if(ended)return;ended=true;clearInterval(timer);try{vid.pause();}catch(e){}ov.remove();if(done)done();}
  ov.querySelector("#gz-in-skip").onclick=end;
  vid.onended=end;
  function subtitle(){
-   var t=vid.currentTime||0,i=Math.min(SCENES.length-1,Math.floor(t/4.7));
-   if(i===seg)return;seg=i;var sc=SCENES[i];
+   var t=vid.currentTime||0,i=Math.min(scenes.length-1,Math.floor(t/segSec));
+   if(i===seg)return;seg=i;var sc=scenes[i];
    ov.querySelector("#gz-in-t").textContent=sc.t;
    var el=ov.querySelector("#gz-in-b"),txt=sc.b,k=0;el.textContent="";
    clearInterval(timer);timer=setInterval(function(){el.textContent=txt.slice(0,++k);if(k>=txt.length)clearInterval(timer);},34);
  }
  vid.ontimeupdate=subtitle;
  if(window.gzAssetObjectUrl){
-   window.gzAssetObjectUrl("assets/intro.mp4","video/mp4").then(function(url){
+   window.gzAssetObjectUrl(asset,"video/mp4").then(function(url){
      vid.src=url;ov.querySelector("#gz-in-load").remove();
      var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){vid.muted=true;vid.play();});
      subtitle();
-   }).catch(function(){ov.remove();playIntroScenes(done);});
- }else{ov.remove();playIntroScenes(done);}
+   }).catch(function(){ov.remove();if(fallback)fallback();else if(done)done();});
+ }else{ov.remove();if(fallback)fallback();else if(done)done();}
 }
 function playIntroScenes(done){
  var i=0,ov=document.createElement("div");
@@ -173,7 +180,12 @@ function cadreScene(rank){
 function maxClears(){var a=accounts().accounts||{},m=0;Object.values(a).forEach(function(x){m=Math.max(m,(x.save&&x.save.bossClears)||0)});return m;}
 function init(){
  var last=maxClears();
- setInterval(function(){var c=maxClears();if(c>last){last=c;cadreScene(c);}else last=Math.max(last,c);},4000);
+ setInterval(function(){var c=maxClears();if(c>last){last=c;cadreScene(c);}else last=Math.max(last,c);
+   var a=accounts().accounts||{},lv=0;Object.values(a).forEach(function(x){lv=Math.max(lv,(x.save&&x.save.level)||1);});
+   if(lv>=20&&!localStorage.getItem("gz-boss-unlock-seen")&&/選單/.test(document.body.innerText||"")){
+     localStorage.setItem("gz-boss-unlock-seen","1");playBossUnlock();
+   }
+ },4000);
  var tries=0,iv=setInterval(function(){
    tries++;
    var hud=/選單/.test(document.body.innerText||"");
@@ -287,6 +299,146 @@ function init(){
    if(cur){tip.textContent="💬 跟 "+cur.name.split("・")[1]+" 聊天";tip.style.display="block";}
    else tip.style.display="none";
  },350);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+/* v25 全寫實調色 + 帥氣地圖（小地圖/大地圖：寫實地形色、地標、道路、玩家箭頭、縮放拖曳） */
+(function(){
+"use strict";
+var LANDMARKS=[
+ {x:0,z:0,label:"星光舞台",icon:"★",color:"#ffd166"},
+ {x:132,z:0,label:"台北101",icon:"101",color:"#7ee7ff"},
+ {x:-175,z:0,label:"水晶大教堂",icon:"✦",color:"#a5f3fc"},
+ {x:-76,z:76,label:"加州傳送陣",icon:"◉",color:"#ffb37e"},
+ {x:76,z:76,label:"籃球傳送陣",icon:"◉",color:"#ff8a3d"},
+ {x:-76,z:-76,label:"賽車傳送陣",icon:"◉",color:"#c39bff"},
+ {x:76,z:-76,label:"星門傳送陣",icon:"◉",color:"#37c8ff"},
+ {x:-95,z:-85,label:"草原湖泊",icon:"≈",color:"#38bdf8"},
+ {x:0,z:-96,label:"雪地區傳送陣",icon:"❄",color:"#a5f3fc"}
+];
+var BOSS=[[0,232],[136,188],[221,72],[221,-72],[136,-188],[0,-232],[-136,-188],[-221,-72],[-221,72],[-136,188]];
+var ROADS=[[[0,0],[132,0]],[[0,0],[-144,0]],[[0,0],[76,76]],[[0,0],[76,-76]],[[0,0],[-76,76]],[[0,0],[-76,-76]],
+ [[76,76],[76,-76]],[[76,-76],[-76,-76]],[[-76,-76],[-76,76]],[[-76,76],[76,76]],[[0,0],[0,-96]]];
+function terrainColor(x,z){
+ var r=Math.hypot(x,z);
+ if(r<106)return "#7d8a6a";
+ var n=Math.sin(x*0.045)*Math.cos(z*0.05)*0.5+Math.sin((x+z)*0.02)*0.5;
+ if(Math.hypot((x+95)/46,(z+85)/34)<1)return "#2e6f9e";
+ if(n>0.55)return "#8a7f63"; if(n>0.2)return "#5f7d4a"; if(n>-0.25)return "#4d7042"; return "#3c5c3a";
+}
+function drawMap(cv,view,detail){
+ var ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+ ctx.clearRect(0,0,W,H);
+ var scale=view.scale,cx=view.cx,cz=view.cz;
+ function px(x){return W/2+(x-cx)*scale} function pz(z){return H/2+(z-cz)*scale}
+ var step=detail?10:16;
+ for(var gx=-300;gx<300;gx+=step)for(var gz=-300;gz<300;gz+=step){
+   var sx=px(gx),sz=pz(gz),sz2=step*scale+1;
+   if(sx<-sz2||sz<-sz2||sx>W||sz>H)continue;
+   ctx.fillStyle=terrainColor(gx+step/2,gz+step/2);ctx.fillRect(sx,sz,sz2,sz2);
+ }
+ ctx.strokeStyle="rgba(230,220,190,0.85)";ctx.lineCap="round";
+ ROADS.forEach(function(r){ctx.lineWidth=Math.max(2,4*scale);ctx.beginPath();ctx.moveTo(px(r[0][0]),pz(r[0][1]));ctx.lineTo(px(r[1][0]),pz(r[1][1]));ctx.stroke()});
+ ctx.strokeStyle="rgba(255,209,102,0.55)";ctx.lineWidth=Math.max(1.5,3*scale);ctx.beginPath();
+ BOSS.forEach(function(b,i){if(i===0)ctx.moveTo(px(b[0]),pz(b[1]));else ctx.lineTo(px(b[0]),pz(b[1]))});ctx.closePath();ctx.stroke();
+ BOSS.forEach(function(b,i){
+   ctx.fillStyle="#241447";ctx.strokeStyle="#ffd166";ctx.lineWidth=1.6;
+   ctx.beginPath();ctx.arc(px(b[0]),pz(b[1]),detail?9:5,0,7);ctx.fill();ctx.stroke();
+   if(detail){ctx.fillStyle="#ffd166";ctx.font="900 10px system-ui";ctx.textAlign="center";ctx.fillText("R"+(i+1),px(b[0]),pz(b[1])+3.5)}
+ });
+ LANDMARKS.forEach(function(l){
+   var x=px(l.x),y=pz(l.z);
+   ctx.fillStyle="rgba(10,14,28,0.88)";ctx.strokeStyle=l.color;ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(x,y,detail?13:8,0,7);ctx.fill();ctx.stroke();
+   ctx.fillStyle=l.color;ctx.font="900 "+(detail?12:9)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.fillText(l.icon,x,y+0.5);
+   if(detail){ctx.font="700 12px system-ui";ctx.fillStyle="#fff";ctx.shadowColor="#000";ctx.shadowBlur=4;ctx.fillText(l.label,x,y+24);ctx.shadowBlur=0}
+ });
+ var p=window.__gzPlayerPos||{x:0,z:14};
+ var ang=window.__gzMapAngle||0;
+ ctx.save();ctx.translate(px(p.x),pz(p.z));ctx.rotate(ang);
+ ctx.fillStyle="#fff";ctx.strokeStyle="#ff2f5e";ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(7,8);ctx.lineTo(0,4);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
+}
+var lastPos=null;
+setInterval(function(){
+ var p=window.__gzPlayerPos;if(!p)return;
+ if(lastPos){var dx=p.x-lastPos.x,dz=p.z-lastPos.z;
+   if(Math.hypot(dx,dz)>0.08)window.__gzMapAngle=Math.atan2(dx,-dz);}
+ lastPos={x:p.x,z:p.z};
+},180);
+function init(){
+ /* 全寫實調色：降低夢幻飽和、提高對比與自然色 */
+ var st=document.createElement("style");
+ st.textContent="canvas{filter:saturate(0.82) contrast(1.09) brightness(0.99)}"+
+ "#gz-minimap{position:fixed;top:12px;right:12px;width:132px;height:132px;border-radius:50%;overflow:hidden;z-index:60;"+
+ "border:3px solid rgba(246,196,83,.9);box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 0 0 2px rgba(10,14,28,.8);cursor:pointer;background:#223}"+
+ "#gz-minimap canvas{width:100%;height:100%;display:block;filter:none}"+
+ "#gz-minimap .gz-north{position:absolute;top:4px;left:50%;transform:translateX(-50%);color:#ffd166;font:900 12px system-ui;text-shadow:0 1px 4px #000}"+
+ "@media(orientation:landscape) and (max-height:520px){#gz-minimap{width:92px;height:92px}}";
+ document.head.appendChild(st);
+ var mini=document.createElement("div");mini.id="gz-minimap";mini.title="開啟大地圖";
+ mini.innerHTML='<canvas width="264" height="264"></canvas><span class="gz-north">N</span>';
+ document.body.appendChild(mini);
+ var miniCv=mini.querySelector("canvas");
+ setInterval(function(){
+   var p=window.__gzPlayerPos||{x:0,z:14};
+   drawMap(miniCv,{cx:p.x,cz:p.z,scale:0.62},false);
+   /* 隱藏舊小地圖按鈕（aria-label 開啟大地圖），保留選單地圖 */
+   document.querySelectorAll('button[aria-label="開啟大地圖"]').forEach(function(b){b.style.display="none"});
+ },240);
+ mini.addEventListener("click",openBig);
+ document.addEventListener("keydown",function(e){
+   if(e.key.toLowerCase()==="m"&&!document.getElementById("gz-bigmap"))openBig();
+ });
+ function openBig(){
+   if(document.getElementById("gz-bigmap"))return;
+   var ov=document.createElement("div");ov.id="gz-bigmap";
+   ov.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(5,8,18,.78);display:flex;align-items:center;justify-content:center;padding:14px";
+   ov.innerHTML='<div style="width:min(760px,96vw);background:linear-gradient(180deg,#141c30,#0b1020);border:2px solid #f6c453;border-radius:24px;padding:14px;color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.65)">'+
+   '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">宮主世界地圖</b>'+
+   '<span style="font-size:12px;opacity:.75">拖曳移動・滾輪/雙指縮放</span>'+
+   '<button id="gz-map-close" style="border:1px solid #f6c453;background:#241447;color:#fff;border-radius:999px;padding:7px 16px;font-weight:900;cursor:pointer">關閉</button></div>'+
+   '<canvas id="gz-big-canvas" width="900" height="640" style="width:100%;border-radius:16px;display:block;touch-action:none;filter:none"></canvas>'+
+   '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+
+   '<button data-gzzoom="in" style="flex:1;padding:9px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#fff;font-weight:900;cursor:pointer">放大 +</button>'+
+   '<button data-gzzoom="out" style="flex:1;padding:9px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#fff;font-weight:900;cursor:pointer">縮小 −</button>'+
+   '<button data-gzzoom="me" style="flex:1;padding:9px;border-radius:12px;border:1px solid #f6c453;background:#3b2a12;color:#ffd166;font-weight:900;cursor:pointer">回到玩家</button></div></div>';
+   document.body.appendChild(ov);
+   var cv=ov.querySelector("#gz-big-canvas");
+   var view={cx:0,cz:0,scale:1.05};
+   function render(){drawMap(cv,view,true)}
+   render();
+   var timer=setInterval(render,500);
+   function close(){clearInterval(timer);ov.remove()}
+   ov.querySelector("#gz-map-close").onclick=close;
+   ov.addEventListener("click",function(e){if(e.target===ov)close()});
+   ov.querySelectorAll("[data-gzzoom]").forEach(function(b){b.onclick=function(){
+     var k=b.getAttribute("data-gzzoom");
+     if(k==="in")view.scale=Math.min(4,view.scale*1.35);
+     else if(k==="out")view.scale=Math.max(0.45,view.scale/1.35);
+     else{var p=window.__gzPlayerPos||{x:0,z:14};view.cx=p.x;view.cz=p.z;view.scale=1.6}
+     render();
+   }});
+   var drag=null,pinch=0;
+   cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,cx:view.cx,cz:view.cz};cv.setPointerCapture(e.pointerId)});
+   cv.addEventListener("pointermove",function(e){if(!drag)return;
+     var rect=cv.getBoundingClientRect(),k=cv.width/rect.width;
+     view.cx=drag.cx-(e.clientX-drag.x)*k/view.scale;
+     view.cz=drag.cz-(e.clientY-drag.y)*k/view.scale;render();});
+   cv.addEventListener("pointerup",function(){drag=null});
+   cv.addEventListener("wheel",function(e){e.preventDefault();
+     view.scale=Math.max(0.45,Math.min(4,view.scale*(e.deltaY<0?1.14:0.88)));render();},{passive:false});
+   cv.addEventListener("touchmove",function(e){
+     if(e.touches.length===2){e.preventDefault();
+       var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+       if(pinch)view.scale=Math.max(0.45,Math.min(4,view.scale*d/pinch));
+       pinch=d;render();}
+   },{passive:false});
+   cv.addEventListener("touchend",function(){pinch=0});
+ }
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
