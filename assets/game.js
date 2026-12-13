@@ -6912,6 +6912,13 @@ this.enterBossArena(boss,!0);
 if(this.bossMode)this.cb.onToast(`🪐 主線 ${boss.order}/5：${boss.def.name} 登場！${boss.storyText}`);
 }
 /* v55 NASA傳送載入小動畫：火箭升空+進度條，載完才能玩（擋輸入） */
+/* v56 NASA效能：進星球隱藏主世界大模型、回主城隱藏NASA，不再全場景一起畫 */
+gzSetNasaVisibility(){
+ let inNasa=!!this.storyMode;
+ for(let g of [this.gzMergedCity,this.gzTerrain,this.gzCathedral,this.gz101,this.gzCalifornia,this.gzTownRow])
+   if(g)g.visible=!inNasa;
+ if(this.gzNasa)this.gzNasa.visible=inNasa;
+}
 gzShowTeleportLoading(){
  this.gzTeleportLoading=!0;this.playerVel.set(0,0,0);this.vy=0;
  if(typeof document==="undefined")return;
@@ -6959,7 +6966,35 @@ gzLoadNasa(){if(this.gzNasaLoaded||this.gzNasaLoading)return;this.gzNasaLoading=
       let nm=(o.parent&&o.parent.name)||o.name||"";
       if(nm.indexOf("EarthCloud")>=0){o.material=o.material.clone();o.material.transparent=!0;o.material.opacity=0.55;o.material.depthWrite=!1}
       if(nm.indexOf("DomeGlass")>=0){o.material=o.material.clone();o.material.transparent=!0;o.material.opacity=0.35;o.material.depthWrite=!1}}});
-    this.gzSetTeleportProgress(1,"載入完成，出發！");this.scene.add(g);this.gzNasa=g;this.gzNasaLoaded=!0;this.gzNasaLoading=!1;setTimeout(()=>this.gzHideTeleportLoading(),450);
+    /* v56 NASA空間分格：大網格切成格子子網格，遠格不畫（共享頂點緩衝不複製） */
+    this.gzNasaCells=[];
+    {let gzCellMeshes=[];
+     g.traverse((o)=>{if(o.isMesh&&o.geometry&&o.geometry.index&&o.geometry.index.count>60000)gzCellMeshes.push(o)});
+     for(let o of gzCellMeshes){
+       let pos=o.geometry.attributes.position,idx=o.geometry.index,cells=new Map(),CS=170;
+       for(let f=0;f+2<idx.count;f+=3){
+         let cx=0,cz=0;
+         for(let k=0;k<3;k++){let vi=idx.getX(f+k);cx+=pos.getX(vi);cz+=pos.getZ(vi)}
+         cx/=3;cz/=3;
+         let key=Math.floor(cx/CS)+","+Math.floor(cz/CS);
+         let arr=cells.get(key);if(!arr){arr={list:[],cx:0,cz:0,n:0};cells.set(key,arr)}
+         arr.list.push(idx.getX(f),idx.getX(f+1),idx.getX(f+2));arr.cx+=cx;arr.cz+=cz;arr.n++;
+       }
+       if(cells.size<2)continue;
+       for(let arr of cells.values()){
+         let ng=new o.geometry.constructor();
+         for(let an in o.geometry.attributes)ng.setAttribute(an,o.geometry.attributes[an]);
+         ng.setIndex(arr.list);
+         let nm=new o.constructor(ng,o.material);
+         nm.frustumCulled=!1;nm.castShadow=!1;nm.receiveShadow=!0;
+         nm.userData.gzCellX=GZ_PLANET.center.x+(arr.cx/arr.n)*GZ_PLANET.scale;
+         nm.userData.gzCellZ=GZ_PLANET.center.z-(arr.cz/arr.n)*GZ_PLANET.scale;
+         o.parent.add(nm);this.gzNasaCells.push(nm);
+       }
+       o.visible=!1;o.userData.gzCellSplit=!0;
+     }
+    }
+    this.gzSetTeleportProgress(1,"載入完成，出發！");this.scene.add(g);this.gzNasa=g;this.gzSetNasaVisibility();this.gzNasaLoaded=!0;this.gzNasaLoading=!1;setTimeout(()=>this.gzHideTeleportLoading(),450);
     try{this.cb.onToast("NASA 進階星球載入完成！北邊競技場中央金環召喚主線 Boss，基地藍環回主城。","big")}catch(e){}
   }).catch((err)=>{this.gzNasaLoading=!1;this.gzHideTeleportLoading();try{console.warn("nasa load failed",err)}catch(e){}
     try{this.cb.onToast("NASA 星球載入失敗，先在基地逛逛，之後再傳送一次試試。")}catch(e){}});}
@@ -6968,7 +7003,7 @@ if(!this.playing||this.dead||this.bossMode||this.parkourMode||this.storyMode||th
 let level=this.cb.getStats().level??1;
 if(level<GZ_PLANET.unlockLevel){this.cb.onToast(`🔒 星門傳送陣需要 Lv.${GZ_PLANET.unlockLevel} 才能開啟，你現在 Lv.${level}，先打怪做任務升級。`);return}
 if(this.driving){this.cb.onToast("先下車，再踩星門傳送陣。");return}
-this.clearEnemyAttacks();this.storyMode=!0;if(!this.gzNasaLoaded)this.gzShowTeleportLoading();this.gzLoadNasa();
+this.clearEnemyAttacks();this.storyMode=!0;this.gzSetNasaVisibility();if(!this.gzNasaLoaded)this.gzShowTeleportLoading();this.gzLoadNasa();
 this.playerPos.set(GZ_PLANET.arrive.x,0,GZ_PLANET.arrive.z);this.playerPos.y=Pt(this.playerPos.x,this.playerPos.z);
 this.playerVel.set(0,0,0);this.vy=0;this.grounded=!0;this.gliding=!1;
 this.facing=Math.PI;this.camYaw=0;this.clearTrails();
@@ -6978,7 +7013,7 @@ this.refreshBgmScene();mt.play("teleport");
 this.cb.onToast("🪐 NASA 進階星球：穹頂基地、火箭發射台、頭頂 ISS 與地球。往北到競技場，中央金環按互動召喚主線 Boss；基地藍環回主城。","big");}
 exitStoryPlanet(){
 if(!this.storyMode||this.bossMode)return;
-this.gzBBReset();this.storyMode=!1;
+this.gzBBReset();this.storyMode=!1;this.gzSetNasaVisibility();
 if(this.scene.fog)this.scene.fog.color.set("#cfe0ee");
 let x=GZ_PLANET.portal.x-4.6,z=GZ_PLANET.portal.z;
 this.playerPos.set(x,Pt(x,z),z);this.playerVel.set(0,0,0);this.vy=0;this.grounded=!0;
@@ -7117,6 +7152,12 @@ if(C){
 }if(u){if(n.pos.addScaledVector(u,f*e),n.state!=="charge"){let R=Math.atan2(u.x,u.z)-n.rig.group.rotation.y;while(R>Math.PI)R-=Math.PI*2;while(R<-Math.PI)R+=Math.PI*2;n.rig.group.rotation.y+=R*Math.min(1,e*7)}n.phase+=e*f*(3.4/Math.max(0.75,n.scale))}else if(n.state==="chase"||n.state==="windup")n.rig.group.rotation.y=Math.atan2(g.x,g.z);if(n.pos.addScaledVector(n.knock,e*(gzStop?0.05:1)),n.knock.multiplyScalar(Math.exp(-7*e)),(n.boss||n.bossMinion)&&this.activeBossCountry){let C=this.activeBossCountry.arena,R=n.pos.x-C.x,H=n.pos.z-C.z,z=Math.hypot(R,H),L=C.radius-1.6;if(z>L)n.pos.x=C.x+R/z*L,n.pos.z=C.z+H/z*L}else{let C=Math.hypot(n.pos.x,n.pos.z);if(C>Ha-4)n.pos.x*=(Ha-4)/C,n.pos.z*=(Ha-4)/C;/* v16 安全區邊界：精英巨型遠離舞台、一般怪不進廣場，追到邊界退回 */if(!n.boss&&!n.bossMinion){let gzMinR=(n.elite||n.giant)?86:47,gzDx=n.pos.x-70,gzR=Math.hypot(gzDx,n.pos.z);if(gzR<gzMinR&&gzR>0.01){n.pos.x=70+gzDx/gzR*gzMinR;n.pos.z*=gzMinR/gzR}if(Math.hypot(this.playerPos.x-70,this.playerPos.z)<gzMinR-4&&n.state==="chase"){n.state="idle";n.aggroAnnounced=!1;n.gzAlertedAt=0;n.gzPatrolTarget=null}}}let m=n.def.flying?1.7+Math.sin(this.time*2.4+n.phase)*0.35:0,b=n.def.shape==="slime"||n.def.shape==="frog"||n.def.shape==="mushroom"?Math.abs(Math.sin(n.phase*1.6))*0.3:0;n.gzLift=Math.max(0,(n.gzLift||0)-e*1.9),n.pos.y=Pt(n.pos.x,n.pos.z)+m+b+(this.time<n.bubbleUntil?1.15:0)+(n.gzLift||0),n.rig.group.position.copy(n.pos),n.rig.group.rotation.z=(n.gzLift||0)>0.05?n.rig.group.rotation.z:0,this.setMonsterVisible(n,o<this.gzViewDist()+8||n.boss||n.bossMinion);let _=n.state==="windup"?Math.min(1,1-(n.windupUntil-this.time)/0.7):0,w=u?Math.min(1,f/3):0.25;if(n.rig.legs.forEach((C,R)=>{C.rotation.x=Math.sin(n.phase+R%2*Math.PI+Math.floor(R/2)*0.6)*0.65*w-_*0.55}),n.rig.wings.forEach((C,R)=>{C.rotation.z=(R===0?-1:1)*(0.15+Math.sin(this.time*9+n.phase)*0.55*(gzStop?0.05:1))}),n.rig.tail&&n.def.shape!=="snake"&&n.def.shape!=="eagle")n.rig.tail.rotation.y=Math.sin(this.time*3.4+n.phase)*0.4;if(n.rig.head&&n.def.shape!=="frog")n.rig.head.rotation.x=Math.sin(this.time*2+n.phase)*0.07-_*0.38;if(n.rig.gzInner){let gzIn=n.rig.gzInner,gzFly=n.def.flying?1:0;gzIn.position.y=Math.abs(Math.sin(n.phase))*(n.boss?0.16:0.11)*w+(gzFly?Math.sin(this.time*3.1+n.phase)*0.14:0)+Math.sin(this.time*2.3+n.phase)*0.02;gzIn.rotation.x=Math.sin(n.phase)*(n.boss?0.09:0.075)*w-_*0.22+(gzFly?0.08:0);gzIn.rotation.z=Math.sin(n.phase*0.9)*(n.boss?0.10:0.09)*w+(gzFly?Math.sin(this.time*2.6+n.phase)*0.16:0);let gzSq=(n.def.shape==="slime"||n.def.shape==="frog"||n.def.shape==="mushroom")?Math.sin(n.phase*1.6)*0.13:Math.sin(this.time*2.8+n.phase)*0.018;gzIn.scale.set(1-gzSq*0.55,1+gzSq,1-gzSq*0.55)}if(n.boss&&u&&o<42){let stomp=Math.floor(n.phase/Math.PI);if(n.gzStomp!==stomp){n.gzStomp=stomp;this.fx.ring(n.pos.clone().add(new A(0,0.16,0)),"#ffb37e",3.4,0.5);if(o<26)this.shake=Math.max(this.shake,0.10)}}let E=n.hitFlash>0?1+n.hitFlash*1.1:1+_*0.07;n.rig.group.scale.set(n.scale*E,n.scale/Math.sqrt(E),n.scale*E);let M=!n.boss&&n.hp<n.maxHp&&o<34;if(n.barBg.visible=M,n.barFg.visible=M,M){n.barBg.quaternion.copy(this.camera.quaternion),n.barFg.quaternion.copy(this.camera.quaternion);let C=di.clamp(n.hp/n.maxHp,0,1),R=n.barFg.geometry.parameters.width;n.barFg.scale.x=Math.max(C,0.001),n.barFg.position.x=-(1-C)*(R/2),n.barFg.material.color.set(this.time<n.frozenUntil?"#7ee7ff":this.time<n.burnUntil?"#ff8a3d":n.elite?"#ffd166":C>0.45?"#ff5f7e":"#ffb020")}}}updateProjectiles(e){for(let n=this.projectiles.length-1;n>=0;n--){let a=this.projectiles[n];if(a.life-=e,a.homing){let r=null,c=34;for(let h of this.monsters){if(h.state==="dead"||h.dormant||a.hitIds.has(h.def.id+h.home.x+h.home.z))continue;let u=h.pos.distanceTo(a.mesh.position);if(u<c)c=u,r=h}if(r){let h=r.pos.clone().add(new A(0,0.9*r.scale,0)).sub(a.mesh.position).normalize().multiplyScalar(Math.max(18,a.vel.length()));a.vel.lerp(h,Math.min(1,e*5.2))}}if(a.mesh.position.addScaledVector(a.vel,e),a.mesh.rotation.z+=e*9,!a.fromStand&&!a.homing)a.vel.y-=3.2*e;a.trailTimer-=e;while(a.trailTimer<=0){a.trailTimer+=a.fromStand?0.022:0.03;let r=a.vel.clone().normalize().multiplyScalar(-1.15);if(this.fx.spawn(a.shape,a.mesh.position.clone().add(new A((Math.random()-0.5)*0.16,(Math.random()-0.5)*0.16,(Math.random()-0.5)*0.16)),r.add(new A(0,0.35,0)),Math.random()<0.3?"#ffffff":a.color,0.58,a.fromStand?0.38:0.32,-0.25,0.95),Math.random()<0.4)this.fx.spawn("soft",a.mesh.position.clone(),r.clone().multiplyScalar(0.55),a.color,0.42,0.42,0,0.75)}let o=a.life<=0;if(!o)for(let r of this.monsters){if(r.state==="dead"||r.dormant)continue;let c=r.def.id+r.home.x+r.home.z;if(a.hitIds.has(c))continue;let h=r.pos.clone().add(new A(0,0.85*r.scale,0));if(a.mesh.position.distanceTo(h)<0.95*r.scale+0.35){if(a.hitIds.add(c),a.slow)r.slowUntil=this.time+2.2;if(a.splash>0)this.fx.ring(a.mesh.position.clone(),a.color,a.splash*1.5,0.45),this.fx.burst(a.mesh.position.clone(),a.color,26,3.8,{shapes:["star","heart","soft"],colors:[a.color,"#ffffff"],life:0.7}),this.aoeDamage(a.mesh.position,a.splash,a.damage,a.color,a.fromStand,{element:a.element,elementOpts:a.elementOpts});else{this.damageMonster(r,a.damage,a.crit||Math.random()<0.12,a.fromStand,a.color);if(r.state!=="dead"){if(a.element)this.gzApplyElement(r,a.element,a.elementOpts||{});else if(a.fromStand)this.gzApplyElement(r,"dark",{dur:3})}}o=!a.pierce;break}}if(a.mesh.position.y<Pt(a.mesh.position.x,a.mesh.position.z)){if(a.splash>0&&a.life>0)this.aoeDamage(a.mesh.position,a.splash,a.damage*0.75,a.color,a.fromStand);o=!0}if(o)this.scene.remove(a.mesh),this.projectiles.splice(n,1)}}updateAmbient(e){this.gzUpdateWalkNpcs(e);if(this.gzCaWaves)for(let gzW of this.gzCaWaves){let gzProg=((this.time*6.5+gzW.phase)%65)/65;gzW.group.position.set(GZ_CA_PLANET.center.x,GZ_CA_PLANET.height-0.55+Math.sin(this.time*2+gzW.phase)*0.16,GZ_CA_PLANET.center.z+86-gzProg*33);gzW.group.visible=this.californiaMode}if(this.gzFerrisRideUntil&&this.time<this.gzFerrisRideUntil&&this.gzFerrisWheel){let gzA=this.gzFerrisWheel.rotation.z;this.playerPos.set(GZ_CA_PLANET.center.x+74+Math.cos(gzA)*13.5,GZ_CA_PLANET.height+15+Math.sin(gzA)*13.5-0.9,GZ_CA_PLANET.center.z+92);this.playerVel.set(0,0,0);this.vy=0;this.grounded=!1}else if(this.gzFerrisRideUntil&&this.time>=this.gzFerrisRideUntil){this.gzFerrisRideUntil=0;let gzX=GZ_CA_PLANET.center.x+74,gzZ=GZ_CA_PLANET.center.z+99;this.playerPos.set(gzX,Pt(gzX,gzZ),gzZ);this.grounded=!0;this.cb.onToast("摩天輪繞完了，海景好看嗎？")}if((this.gzCullTimer-=e)<=0){this.gzCullTimer=0.5;this.gzApplyCull()}if(this.perfTier>=2)return;this.bossPortalRings.forEach((n,a)=>{n.rotation.z+=e*(a%2?-0.65:0.65);let o=n.userData.baseY;if(o!==void 0&&n.geometry?.type==="OctahedronGeometry")n.position.y=o+Math.sin(this.time*2.2+n.userData.phase)*0.22,n.rotation.y+=e*1.6});for(let n of this.floatingIslands)n.position.y=n.userData.baseY+Math.sin(this.time*0.45+n.userData.phase)*1.6,n.rotation.y+=e*0.02;for(let n of this.clouds)if(n.position.x+=e*1.1,n.position.x>300)n.position.x=-300;for(let n of this.shrineCrystals)n.rotation.y+=e*1.4,n.position.y+=Math.sin(this.time*2.2+n.position.x)*e*0.22;this.aurora.forEach((n,a)=>{n.rotation.y+=e*0.008*(a+1);let r=n.material;r.opacity=0.2+Math.sin(this.time*0.55+a*1.6)*0.09})}/* v54 遊戲時間：現實1小時=遊戲1天（遊戲1小時=現實150秒），早上8點開始；
    太陽/天空/霧隨時間變化，教堂每天12:00禮拜（12:00-12:30，水晶光柱+在教堂內回血） */
 gzUpdateClock(){
+ if(this.storyMode&&this.gzNasaCells&&(!this.gzNasaCullAt||this.time-this.gzNasaCullAt>0.5)){
+   this.gzNasaCullAt=this.time;
+   let gzCullR=[190,165,140,120][this.perfTier||0]||190;
+   for(let c of this.gzNasaCells)
+     c.visible=Math.hypot(this.playerPos.x-c.userData.gzCellX,this.playerPos.z-c.userData.gzCellZ)<gzCullR;
+ }
  let gzHour=(8+this.time/150)%24;
  this.gzGameHour=gzHour;
  let gzHH=Math.floor(gzHour),gzMM=Math.floor((gzHour-gzHH)*60);
