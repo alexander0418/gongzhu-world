@@ -311,7 +311,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 "use strict";
 /* v60 地圖統一圓形：小地圖/大地圖/選單地圖全圓形，標點縮小不黏，同一份地標 */
 var LANDMARKS=[
- {id:"ca",x:-76,z:76,label:"加州傳送陣",icon:"🌴",color:"#f59e0b",lx:0,ly:-21},
+ {id:"ca",x:-372,z:0,label:"加州區",icon:"🌴",color:"#f59e0b",lx:0,ly:-21},
+ {id:"snow",x:0,z:-438,label:"雪地區",icon:"❄",color:"#0284c7",lx:0,ly:-21},
+ {id:"plain",x:0,z:438,label:"東北平原",icon:"🌾",color:"#ca8a04",lx:0,ly:21},
  {id:"cathedral",x:-137,z:118,label:"水晶大教堂",icon:"⛪",color:"#38bdf8",lx:-4,ly:21},
  {id:"t101",x:-102,z:168,label:"台北101",icon:"🏙",color:"#0e7490",lx:12,ly:21},
  {id:"stage",x:70,z:12,label:"星光舞台",icon:"★",color:"#ec4899",lx:0,ly:-21},
@@ -322,11 +324,15 @@ function gzSetNavTarget(poi){
  try{window.__gzNavTarget=poi?{id:poi.id,name:poi.label||poi.name,x:poi.x,z:poi.z}:null;
  window.dispatchEvent(new CustomEvent("gz-nav-change"));}catch(e){}
 }
-var BOSS=[[0,232],[136,188],[221,72],[221,-72],[136,-188],[0,-232],[-136,-188],[-221,-72],[-221,72],[-136,188]];
+var BOSS=[[30,232],[136,188],[221,72],[221,-72],[136,-188],[30,-232],[-136,-188],[-221,-72],[-221,72],[-136,188]];
 var ROADS=[[[0,0],[70,0]],[[-76,76],[-95,143]],[[-118,137],[-72,150]],[[-86,110],[-137,118]],[[0,0],[76,76]],[[0,0],[76,-76]],[[0,0],[-76,76]],[[0,0],[-76,-76]],
- [[76,76],[76,-76]],[[76,-76],[-76,-76]],[[-76,-76],[-76,76]],[[-76,76],[76,76]],[[0,0],[0,-96]],[[0,0],[0,96]]];
+ [[76,76],[76,-76]],[[76,-76],[-76,-76]],[[-76,-76],[-76,76]],[[-76,76],[76,76]],[[0,0],[0,-438]],[[0,0],[0,438]],[[0,0],[-372,0]]];
 function terrainColor(x,z){
+ if(Math.abs(x)<190&&Math.abs(z+438)<190)return "#e0f2fe";
+ if(Math.abs(x)<190&&Math.abs(z-438)<190)return "#e7d08a";
+ if(Math.hypot(x+372,z)<116)return "#e7d8a8";
  var r=Math.hypot(x,z);
+ if(r>268)return "#5b7a52";
  if(r<106)return "#7d8a6a";
  var n=Math.sin(x*0.045)*Math.cos(z*0.05)*0.5+Math.sin((x+z)*0.02)*0.5;
  if(Math.hypot((x+95)/46,(z+85)/34)<1)return "#2e6f9e";
@@ -366,8 +372,8 @@ function drawMap(cv,view,detail){
  ctx.clearRect(0,0,W,H);
  var scale=view.scale,cx=view.cx,cz=view.cz;
  function px(x){return W/2+(x-cx)*scale} function pz(z){return H/2+(z-cz)*scale}
- var step=detail?10:16;
- for(var gx=-300;gx<300;gx+=step)for(var gz=-300;gz<300;gz+=step){
+ var step=detail?18:16;
+ for(var gx=-520;gx<320;gx+=step)for(var gz=-660;gz<660;gz+=step){
    var sx=px(gx),sz=pz(gz),sz2=step*scale+1;
    if(sx<-sz2||sz<-sz2||sx>W||sz>H)continue;
    ctx.fillStyle=terrainColor(gx+step/2,gz+step/2);ctx.fillRect(sx,sz,sz2,sz2);
@@ -450,7 +456,7 @@ function init(){
    '<button id="gz-map-close" style="border:1px solid #f6c453;background:#241447;color:#fff;border-radius:999px;padding:7px 16px;font-weight:900;cursor:pointer">關閉</button></div>'+
    '<canvas id="gz-big-canvas" width="760" height="760" style="width:min(100%,560px);aspect-ratio:1/1;margin:0 auto;border-radius:50%;display:block;touch-action:none;filter:none"></canvas>'+
    '<div style="margin-top:10px;font-size:13px;font-weight:900">🧭 點地圖上的圓形標點，或點下面按鈕，就會出現粉紅導航線</div>'+
-   '<div style="margin-top:4px;font-size:12px;line-height:1.6;opacity:.8">粉紅箭頭＝你在這裡・🌴加州傳送陣＝西南內環角・⛪水晶大教堂／🏙台北101＝西南地標區・★星光舞台＝主城東側安全區・🪐NASA傳送陣＝東北內環角，Lv.20 去打 Boss・邊緣數字＝十國 Boss Rank 1→10</div>'+
+   '<div style="margin-top:4px;font-size:12px;line-height:1.6;opacity:.8">粉紅箭頭＝你在這裡・🌴加州區＝西邊石頭路・❄雪地區＝北邊・🌾東北平原＝南邊・⛪水晶大教堂／🏙台北101＝西南地標區・★星光舞台＝主城東側安全區・🪐NASA傳送陣＝東北內環角，Lv.20 去打 Boss・邊緣數字＝十國 Boss Rank 1→10</div>'+
    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">'+
    LANDMARKS.map(function(l){return '<button data-gznav="'+l.id+'" style="padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(90deg,rgba(236,72,153,.85),rgba(139,92,246,.85));color:#fff;font-weight:900;cursor:pointer;text-align:left">'+l.icon+' '+l.label+' →</button>'}).join("")+
    '</div>'+
@@ -461,7 +467,7 @@ function init(){
    '<button data-gzzoom="me" style="flex:1;padding:9px;border-radius:12px;border:1px solid #f6c453;background:#3b2a12;color:#ffd166;font-weight:900;cursor:pointer">回到玩家</button></div></div>';
    document.body.appendChild(ov);
    var cv=ov.querySelector("#gz-big-canvas");
-   var view={cx:0,cz:0,scale:1.22};
+   var view={cx:-60,cz:0,scale:0.42};
    function render(){drawMap(cv,view,true)}
    render();
    var timer=setInterval(render,500);
@@ -476,7 +482,7 @@ function init(){
    ov.querySelectorAll("[data-gzzoom]").forEach(function(b){b.onclick=function(){
      var k=b.getAttribute("data-gzzoom");
      if(k==="in")view.scale=Math.min(4,view.scale*1.35);
-     else if(k==="out")view.scale=Math.max(0.45,view.scale/1.35);
+     else if(k==="out")view.scale=Math.max(0.18,view.scale/1.35);
      else{var p=window.__gzPlayerPos||{x:0,z:14};view.cx=p.x;view.cz=p.z;view.scale=1.6}
      render();
    }});
@@ -500,11 +506,11 @@ function init(){
        gzSetNavTarget(cur&&cur.id===best.id?null:best);render();}
    });
    cv.addEventListener("wheel",function(e){e.preventDefault();
-     view.scale=Math.max(0.45,Math.min(4,view.scale*(e.deltaY<0?1.14:0.88)));render();},{passive:false});
+     view.scale=Math.max(0.18,Math.min(4,view.scale*(e.deltaY<0?1.14:0.88)));render();},{passive:false});
    cv.addEventListener("touchmove",function(e){
      if(e.touches.length===2){e.preventDefault();
        var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-       if(pinch)view.scale=Math.max(0.45,Math.min(4,view.scale*d/pinch));
+       if(pinch)view.scale=Math.max(0.18,Math.min(4,view.scale*d/pinch));
        pinch=d;render();}
    },{passive:false});
    cv.addEventListener("touchend",function(){pinch=0});
@@ -709,7 +715,7 @@ waitPlaying().then(function(){
 "use strict";
 if(window.__gzI18n)return;window.__gzI18n=1;
 var DICT={
-"星光世界":"Starlight World","選單":"Menu","角色":"Characters","武器":"Weapons","裝備":"Gear","翅膀":"Wings","圖鑑":"Codex","抽卡":"Gacha","商店":"Shop","地圖":"Map","任務":"Quests","任務清單":"Quest List","主線劇情":"Main Story","傳送":"Teleport","車庫":"Garage","技能":"Skill","角色技":"Character Skill","大招":"Ultimate","攻擊":"Attack","翻滾":"Roll","跳・滑翔":"Jump / Glide","跳躍":"Jump","滑翔":"Glide","設定":"Settings","畫質":"Graphics","高":"High","中":"Medium","低":"Low","音樂":"Music","音效":"SFX","關閉":"Close","確認":"Confirm","取消":"Cancel","返回":"Back","開始遊戲":"Start Game","繼續遊戲":"Continue","新遊戲":"New Game","登入":"Log In","註冊":"Register","帳號":"Account","密碼":"Password","本地帳號":"Local Account","存檔":"Save","存檔碼":"Save Code","匯出":"Export","匯入":"Import","複製":"Copy","已擁有":"Owned","未擁有":"Not Owned","升級":"Level Up","突破":"Ascend","強化":"Enhance","裝備中":"Equipped","穿上":"Equip","卸下":"Unequip","購買":"Buy","金幣":"Gold","星幣":"Star Coins","抽卡券":"Gacha Tickets","免費":"Free","十連抽":"10x Pull","單抽":"1x Pull","保底":"Pity","限定":"Limited","常駐":"Standard","主城":"Main City","東側星光舞台":"East Starlight Stage","星光舞台":"Starlight Stage","中央廣場":"Central Plaza","水晶大教堂":"Crystal Cathedral","台北101":"Taipei 101","加州傳送陣":"California Portal","加州星球":"California Planet","傳送陣":"Portal","導航":"Navigate","清除導航":"Clear Navigation","你在這裡":"You are here","距離":"Distance","十國 Boss":"Ten Bosses","新手期":"Beginner","中高級":"Intermediate","進階期":"Advanced","炫耀期":"Master","滿級":"Max Level","等級":"Level","經驗":"EXP","生命":"HP","攻擊力":"ATK","防禦":"DEF","速度":"Speed","暴擊":"Crit","回復":"Heal","倒下了":"You Died","重生":"Respawn","勝利":"Victory","失敗":"Defeat","挑戰":"Challenge","進入":"Enter","離開":"Leave","對話":"Talk","聊天":"Chat","手機":"Phone","附近居民":"Residents","情報":"Info","筆記":"Notes","好感度":"Affinity","酒屋":"Tavern","攤販":"Stalls","溫泉":"Hot Spring","安全區":"Safe Zone","怪物":"Monsters","精英":"Elite","巨型":"Giant","一般":"Normal","星澪":"Mio","梓晴":"Ziqing","學院凜":"Rin","璃月":"Liyue","炎華":"Yanhua","霜音":"Shuangyin","雷音":"Leiyin","森羅":"Senluo","嵐緋":"Lanfei","海璃":"Haili","風鈴":"Fengling","櫻乃":"Yingnai","夢璃":"Mengli","陽葵":"Yangkui","鈴音":"Lingyin","初次冒險":"First Adventure","可領獎":"Reward Ready","領取":"Claim","已領取":"Claimed","進行中":"In Progress","已完成":"Completed","未解鎖":"Locked","解鎖":"Unlock","需要":"Requires","目前":"Current","選擇":"Select","切換":"Switch","出戰":"Deploy","隊伍":"Team","背包":"Bag","道具":"Items","素材":"Materials","套裝":"Set","效果":"Effect","介紹":"About","玩法":"How to Play","操作":"Controls","移動":"Move","視角":"Camera","全螢幕":"Fullscreen","請橫向遊玩":"Please rotate to landscape","先這樣玩":"Play anyway","橫向全螢幕開始":"Landscape Fullscreen","載入中":"Loading","請稍候":"Please wait","錯誤":"Error","成功":"Success","失敗了":"Failed","再試一次":"Try Again","投籃":"Shoot","上車":"Get In","下車":"Get Out","開車":"Drive","切歌":"Next Song","播放":"Play","暫停":"Pause","音量":"Volume","語言":"Language","中文":"Chinese","英文":"English"
+"星光世界":"Starlight World","選單":"Menu","角色":"Characters","武器":"Weapons","裝備":"Gear","翅膀":"Wings","圖鑑":"Codex","抽卡":"Gacha","商店":"Shop","地圖":"Map","任務":"Quests","任務清單":"Quest List","主線劇情":"Main Story","傳送":"Teleport","車庫":"Garage","技能":"Skill","角色技":"Character Skill","大招":"Ultimate","攻擊":"Attack","翻滾":"Roll","跳・滑翔":"Jump / Glide","跳躍":"Jump","滑翔":"Glide","設定":"Settings","畫質":"Graphics","高":"High","中":"Medium","低":"Low","音樂":"Music","音效":"SFX","關閉":"Close","確認":"Confirm","取消":"Cancel","返回":"Back","開始遊戲":"Start Game","繼續遊戲":"Continue","新遊戲":"New Game","登入":"Log In","註冊":"Register","帳號":"Account","密碼":"Password","本地帳號":"Local Account","存檔":"Save","存檔碼":"Save Code","匯出":"Export","匯入":"Import","複製":"Copy","已擁有":"Owned","未擁有":"Not Owned","升級":"Level Up","突破":"Ascend","強化":"Enhance","裝備中":"Equipped","穿上":"Equip","卸下":"Unequip","購買":"Buy","金幣":"Gold","星幣":"Star Coins","抽卡券":"Gacha Tickets","免費":"Free","十連抽":"10x Pull","單抽":"1x Pull","保底":"Pity","限定":"Limited","常駐":"Standard","主城":"Main City","東側星光舞台":"East Starlight Stage","星光舞台":"Starlight Stage","中央廣場":"Central Plaza","水晶大教堂":"Crystal Cathedral","台北101":"Taipei 101","加州區":"California District","雪地區":"Snow District","東北平原":"Northeast Plain","加州星球":"California Planet","傳送陣":"Portal","導航":"Navigate","清除導航":"Clear Navigation","你在這裡":"You are here","距離":"Distance","十國 Boss":"Ten Bosses","新手期":"Beginner","中高級":"Intermediate","進階期":"Advanced","炫耀期":"Master","滿級":"Max Level","等級":"Level","經驗":"EXP","生命":"HP","攻擊力":"ATK","防禦":"DEF","速度":"Speed","暴擊":"Crit","回復":"Heal","倒下了":"You Died","重生":"Respawn","勝利":"Victory","失敗":"Defeat","挑戰":"Challenge","進入":"Enter","離開":"Leave","對話":"Talk","聊天":"Chat","手機":"Phone","附近居民":"Residents","情報":"Info","筆記":"Notes","好感度":"Affinity","酒屋":"Tavern","攤販":"Stalls","溫泉":"Hot Spring","安全區":"Safe Zone","怪物":"Monsters","精英":"Elite","巨型":"Giant","一般":"Normal","星澪":"Mio","梓晴":"Ziqing","學院凜":"Rin","璃月":"Liyue","炎華":"Yanhua","霜音":"Shuangyin","雷音":"Leiyin","森羅":"Senluo","嵐緋":"Lanfei","海璃":"Haili","風鈴":"Fengling","櫻乃":"Yingnai","夢璃":"Mengli","陽葵":"Yangkui","鈴音":"Lingyin","初次冒險":"First Adventure","可領獎":"Reward Ready","領取":"Claim","已領取":"Claimed","進行中":"In Progress","已完成":"Completed","未解鎖":"Locked","解鎖":"Unlock","需要":"Requires","目前":"Current","選擇":"Select","切換":"Switch","出戰":"Deploy","隊伍":"Team","背包":"Bag","道具":"Items","素材":"Materials","套裝":"Set","效果":"Effect","介紹":"About","玩法":"How to Play","操作":"Controls","移動":"Move","視角":"Camera","全螢幕":"Fullscreen","請橫向遊玩":"Please rotate to landscape","先這樣玩":"Play anyway","橫向全螢幕開始":"Landscape Fullscreen","載入中":"Loading","請稍候":"Please wait","錯誤":"Error","成功":"Success","失敗了":"Failed","再試一次":"Try Again","投籃":"Shoot","上車":"Get In","下車":"Get Out","開車":"Drive","切歌":"Next Song","播放":"Play","暫停":"Pause","音量":"Volume","語言":"Language","中文":"Chinese","英文":"English"
 };
 var KEYS=Object.keys(DICT).sort(function(a,b){return b.length-a.length;});
 var lang="zh";try{lang=localStorage.getItem("gz-lang")||"zh";}catch(e){}
@@ -791,5 +797,5 @@ document.addEventListener("click",function(ev){
 },true);
 })();
 
-/* v72 雪地/東北活動：版本徽章 */
-(function(){"use strict";function init(){if(document.getElementById("gz-v72-badge"))return;var b=document.createElement("div");b.id="gz-v72-badge";b.textContent="v72";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99996;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:999px;pointer-events:none;opacity:.9";document.body.appendChild(b);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
+/* v73 同一張地圖(除NASA)：版本徽章 */
+(function(){"use strict";function init(){if(document.getElementById("gz-v73-badge"))return;var b=document.createElement("div");b.id="gz-v73-badge";b.textContent="v73";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99996;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:999px;pointer-events:none;opacity:.9";document.body.appendChild(b);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
