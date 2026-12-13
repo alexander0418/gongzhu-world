@@ -5836,7 +5836,7 @@ buildPlanetPortals(){/* v43 加州星球加回：西南內環角傳送陣+海灘
  let pg=new Ze;pg.position.set(GZ_CA_PLANET.portal.x,Pt(GZ_CA_PLANET.portal.x,GZ_CA_PLANET.portal.z),GZ_CA_PLANET.portal.z);pg.userData.gzCullRadius=100000;this.scene.add(pg);
  let base=new j(new Wt(3.5,3.8,0.24,40),new Qe({color:"#3a2410",roughness:0.45}));base.position.y=0.12;base.receiveShadow=!0;pg.add(base);
  let disc=new j(new Wt(2.9,2.9,0.1,40),new Qe({color:"#ffb020",emissive:"#ff8a3d",emissiveIntensity:0.9,roughness:0.3}));disc.position.y=0.3;pg.add(disc);
- let ring=new j(new Pn(3.1,0.14,10,40),new Qe({color:"#ff6fb5",emissive:"#ff6fb5",emissiveIntensity:0.8,roughness:0.3}));ring.rotation.x=Math.PI/2;ring.position.y=0.42;pg.add(ring);
+ let ring=new j(new Jt(3.1,0.14,10,40),new Qe({color:"#ff6fb5",emissive:"#ff6fb5",emissiveIntensity:0.8,roughness:0.3}));ring.rotation.x=Math.PI/2;ring.position.y=0.42;pg.add(ring);
  let sign=this.gzSign("🌴 加州星球傳送陣・海灘海浪",8,"rgba(58,36,16,0.92)","#ffb020");sign.position.set(0,5.6,0);pg.add(sign);
  let rp=new Ze;rp.position.set(GZ_CA_PLANET.center.x,GZ_CA_PLANET.height,GZ_CA_PLANET.center.z);rp.userData.gzCullRadius=100000;this.scene.add(rp);
  let rdisc=new j(new Wt(2.9,2.9,0.1,40),new Qe({color:"#ffb020",emissive:"#ff8a3d",emissiveIntensity:0.9,roughness:0.3}));rdisc.position.y=0.3;rp.add(rdisc);
