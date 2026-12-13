@@ -6988,7 +6988,7 @@ gzLoadNasa(){if(this.gzNasaLoaded||this.gzNasaLoading)return;this.gzNasaLoading=
          let nm=new o.constructor(ng,o.material);
          nm.frustumCulled=!1;nm.castShadow=!1;nm.receiveShadow=!0;
          nm.userData.gzCellX=GZ_PLANET.center.x+(arr.cx/arr.n)*GZ_PLANET.scale;
-         nm.userData.gzCellZ=GZ_PLANET.center.z-(arr.cz/arr.n)*GZ_PLANET.scale;
+         nm.userData.gzCellZ=GZ_PLANET.center.z+(arr.cz/arr.n)*GZ_PLANET.scale;
          o.parent.add(nm);this.gzNasaCells.push(nm);
        }
        o.visible=!1;o.userData.gzCellSplit=!0;
