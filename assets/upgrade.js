@@ -582,7 +582,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
 "use strict";
 if(window.__gzLoaderV35)return;window.__gzLoaderV35=1;
-var COUNTS={"assets/buildings/merged_city.glb":8,"assets/buildings/crystal_cathedral.glb":8,"assets/buildings/terrain_grassland.glb":16,"assets/buildings/planet20_nasa.glb":64,"assets/intro.mp4":16,"assets/boss_unlock.mp4":8,"assets/wings/wing_seraph.glb":4,"assets/buildings/california.glb":16}; /* v70 修加州載入：舊版漏 california 分段數，覆蓋 game.js 載入器後抓單檔 404 一直失敗 */
+var COUNTS={"assets/buildings/merged_city.glb":8,"assets/buildings/crystal_cathedral.glb":8,"assets/buildings/terrain_grassland.glb":16,"assets/buildings/planet20_nasa.glb":64,"assets/intro.mp4":16,"assets/boss_unlock.mp4":8,"assets/wings/wing_seraph.glb":4,"assets/buildings/california.glb":16,"assets/buildings/snow_district.glb":24,"assets/buildings/northeast_plain.glb":40}; /* v71 雪地24段/東北40段，與 game.js counts 同步，漏一處會404 */
 var CACHE="gz-assets-v35";
 var mem=new Map(),urlMem=new Map(),chain=Promise.resolve();
 function yieldMain(){return new Promise(function(r){setTimeout(r,0);});}
@@ -633,9 +633,10 @@ async function fetchAsset(path){
       doneParts++;try{if(window.__gzOnAssetProgress)window.__gzOnAssetProgress(path,doneParts/n);}catch(e){}
     }}
     try{
-      await Promise.all(Array.from({length:Math.min(path.indexOf("california")>=0?2:4,n)},worker));
+      await Promise.all(Array.from({length:Math.min(/california|snow_district|northeast_plain/.test(path)?2:4,n)},worker));
       buf=await decodeParts(parts);
     }catch(partsErr){
+      if(path.indexOf("california")<0)throw partsErr; /* v71 雪地/東北無 fallback，分段重試已在 worker 內做完 */
       /* v70 備援：分段全失敗時抓雲端版複製過來的 california.glb（切兩半 fallback1+2 拼回，單檔太大推不上 GitHub） */
       var fb1=await fetchCached(path+".fallback1.b64.txt",true);
       var fb2=await fetchCached(path+".fallback2.b64.txt",true);
@@ -790,5 +791,5 @@ document.addEventListener("click",function(ev){
 },true);
 })();
 
-/* v65 相機卡牆/面板暫停/仇恨血條/UI不重疊：版本徽章 */
-(function(){"use strict";function init(){if(document.getElementById("gz-v70-badge"))return;var b=document.createElement("div");b.id="gz-v70-badge";b.textContent="v70";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99996;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:999px;pointer-events:none;opacity:.9";document.body.appendChild(b);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
+/* v71 雪地+東北大版全平地：版本徽章 */
+(function(){"use strict";function init(){if(document.getElementById("gz-v71-badge"))return;var b=document.createElement("div");b.id="gz-v71-badge";b.textContent="v71";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99996;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:999px;pointer-events:none;opacity:.9";document.body.appendChild(b);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
