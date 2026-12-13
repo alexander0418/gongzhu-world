@@ -309,14 +309,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 /* v25 全寫實調色 + 帥氣地圖（小地圖/大地圖：寫實地形色、地標、道路、玩家箭頭、縮放拖曳） */
 (function(){
 "use strict";
-/* v58 地圖統一：小地圖/大地圖/選單地圖同一份地標選項(名稱/圖示/座標/顏色一致) */
+/* v60 地圖統一圓形：小地圖/大地圖/選單地圖全圓形，標點縮小不黏，同一份地標 */
 var LANDMARKS=[
- {id:"ca",x:-76,z:76,label:"加州傳送陣",icon:"🌴",color:"#f59e0b"},
- {id:"cathedral",x:-137,z:118,label:"水晶大教堂",icon:"⛪",color:"#38bdf8"},
- {id:"t101",x:-102,z:168,label:"台北101",icon:"🏙",color:"#0e7490"},
- {id:"stage",x:70,z:12,label:"星光舞台",icon:"★",color:"#ec4899"},
- {id:"nasa",x:76,z:-76,label:"NASA傳送陣",icon:"🪐",color:"#7c5cff"},
- {id:"city",x:0,z:0,label:"中央廣場",icon:"⛲",color:"#ffd166"},
+ {id:"ca",x:-76,z:76,label:"加州傳送陣",icon:"🌴",color:"#f59e0b",lx:0,ly:-21},
+ {id:"cathedral",x:-137,z:118,label:"水晶大教堂",icon:"⛪",color:"#38bdf8",lx:-4,ly:21},
+ {id:"t101",x:-102,z:168,label:"台北101",icon:"🏙",color:"#0e7490",lx:12,ly:21},
+ {id:"stage",x:70,z:12,label:"星光舞台",icon:"★",color:"#ec4899",lx:0,ly:-21},
+ {id:"nasa",x:76,z:-76,label:"NASA傳送陣",icon:"🪐",color:"#7c5cff",lx:0,ly:-21},
+ {id:"city",x:0,z:0,label:"中央廣場",icon:"⛲",color:"#ffd166",lx:0,ly:21},
 ];
 function gzSetNavTarget(poi){
  try{window.__gzNavTarget=poi?{id:poi.id,name:poi.label||poi.name,x:poi.x,z:poi.z}:null;
@@ -334,6 +334,8 @@ function terrainColor(x,z){
 }
 function drawMap(cv,view,detail){
  var ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+ /* v60 統一圓形：所有地圖裁成圓形+金環 */
+ ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,Math.min(W,H)/2-3,0,7);ctx.clip();
  var pp=window.__gzPlayerPos||{x:0,z:14};
  if(Math.abs(pp.x-520)<210&&Math.abs(pp.z-520)<210){
   /* v58 NASA專用地圖(與選單地圖一致：北Boss競技場金環/南基地藍環/邊界/導航距離) */
@@ -346,18 +348,19 @@ function drawMap(cv,view,detail){
   ctx.beginPath();ctx.moveTo(mx(pp.x),mz(pp.z));ctx.lineTo(mx(520),mz(452.8));ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle="rgba(255,95,126,.25)";ctx.strokeStyle="#ff5f7e";ctx.lineWidth=2.5;
   ctx.beginPath();ctx.arc(mx(520),mz(452.8),13.4*sc,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle="#ffd166";ctx.beginPath();ctx.arc(mx(520),mz(452.8),detail?15:9,0,7);ctx.fill();
-  ctx.font="900 "+(detail?20:13)+"px system-ui";ctx.textAlign="center";ctx.fillText("👑",mx(520),mz(452.8)+7);
+  ctx.fillStyle="#ffd166";ctx.beginPath();ctx.arc(mx(520),mz(452.8),detail?11:8,0,7);ctx.fill();
+  ctx.font="900 "+(detail?14:11)+"px system-ui";ctx.textAlign="center";ctx.fillText("👑",mx(520),mz(452.8)+5);
   if(detail){ctx.fillStyle="#fff";ctx.font="900 15px system-ui";
    ctx.fillText("Boss競技場・金環召喚（"+Math.round(Math.hypot(pp.x-520,pp.z-452.8))+"m）",mx(520),mz(452.8)-24);}
-  ctx.fillStyle="#37c8ff";ctx.beginPath();ctx.arc(mx(520),mz(542.4),detail?13:8,0,7);ctx.fill();
-  ctx.font="900 "+(detail?17:11)+"px system-ui";ctx.fillText("🏠",mx(520),mz(542.4)+6);
+  ctx.fillStyle="#37c8ff";ctx.beginPath();ctx.arc(mx(520),mz(542.4),detail?10:7,0,7);ctx.fill();
+  ctx.font="900 "+(detail?13:10)+"px system-ui";ctx.fillText("🏠",mx(520),mz(542.4)+4);
   if(detail){ctx.fillStyle="#fff";ctx.font="900 14px system-ui";ctx.fillText("NASA基地・藍環回主城",mx(520),mz(542.4)+30);
    ctx.fillStyle="#7ee7ff";ctx.font="900 17px system-ui";ctx.fillText("🪐 NASA 進階星球",cx2,26);}
   var ang2=window.__gzMapAngle||0;
   ctx.save();ctx.translate(mx(pp.x),mz(pp.z));ctx.rotate(ang2);
   ctx.fillStyle="#ff2f92";ctx.strokeStyle="#fff";ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(8,9);ctx.lineTo(0,4);ctx.lineTo(-8,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,8);ctx.lineTo(0,3);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  ctx.restore();ctx.strokeStyle="#f6c453";ctx.lineWidth=detail?5:4;ctx.beginPath();ctx.arc(W/2,H/2,Math.min(W,H)/2-3,0,7);ctx.stroke();
   return;
  }
  ctx.clearRect(0,0,W,H);
@@ -375,33 +378,35 @@ function drawMap(cv,view,detail){
  BOSS.forEach(function(b,i){if(i===0)ctx.moveTo(px(b[0]),pz(b[1]));else ctx.lineTo(px(b[0]),pz(b[1]))});ctx.closePath();ctx.stroke();
  BOSS.forEach(function(b,i){
    ctx.fillStyle="#241447";ctx.strokeStyle="#ffd166";ctx.lineWidth=1.6;
-   ctx.beginPath();ctx.arc(px(b[0]),pz(b[1]),detail?9:5,0,7);ctx.fill();ctx.stroke();
-   if(detail){ctx.fillStyle="#ffd166";ctx.font="900 10px system-ui";ctx.textAlign="center";ctx.fillText("R"+(i+1),px(b[0]),pz(b[1])+3.5)}
+   ctx.beginPath();ctx.arc(px(b[0]),pz(b[1]),detail?7.5:5,0,7);ctx.fill();ctx.stroke();
+   if(detail){ctx.fillStyle="#ffd166";ctx.font="900 8.5px system-ui";ctx.textAlign="center";ctx.fillText("R"+(i+1),px(b[0]),pz(b[1])+3)}
  });
  var nav=window.__gzNavTarget||null;
  if(nav){var p0=window.__gzPlayerPos||{x:0,z:14};
    ctx.strokeStyle="#ff2f92";ctx.lineWidth=detail?3.5:3;ctx.setLineDash([10,7]);ctx.lineCap="round";
    ctx.beginPath();ctx.moveTo(px(p0.x),pz(p0.z));ctx.lineTo(px(nav.x),pz(nav.z));ctx.stroke();ctx.setLineDash([]);
-   ctx.strokeStyle="#ff2f92";ctx.lineWidth=3;ctx.beginPath();ctx.arc(px(nav.x),pz(nav.z),detail?22:15,0,7);ctx.stroke();
-   if(detail){ctx.font="900 14px system-ui";ctx.fillStyle="#fff";ctx.shadowColor="#c2186b";ctx.shadowBlur=5;ctx.textAlign="center";
+   ctx.strokeStyle="#ff2f92";ctx.lineWidth=3;ctx.beginPath();ctx.arc(px(nav.x),pz(nav.z),detail?15:12,0,7);ctx.stroke();
+   if(detail){ctx.font="900 12px system-ui";ctx.fillStyle="#fff";ctx.shadowColor="#c2186b";ctx.shadowBlur=5;ctx.textAlign="center";
      ctx.fillText("導航・"+nav.name+" "+Math.round(Math.hypot(p0.x-nav.x,p0.z-nav.z))+"m",(px(p0.x)+px(nav.x))/2,(pz(p0.z)+pz(nav.z))/2-10);ctx.shadowBlur=0}}
  LANDMARKS.forEach(function(l){
    var x=px(l.x),y=pz(l.z),sel=nav&&nav.id===l.id;
-   ctx.fillStyle=l.color;ctx.strokeStyle=sel?"#ff2f92":"#fff";ctx.lineWidth=sel?4:2.5;
-   ctx.beginPath();ctx.arc(x,y,detail?17:11,0,7);ctx.fill();ctx.stroke();
-   ctx.font="900 "+(detail?17:12)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.fillStyle=l.color;ctx.strokeStyle=sel?"#ff2f92":"#fff";ctx.lineWidth=sel?3:2;
+   ctx.beginPath();ctx.arc(x,y,detail?11:9,0,7);ctx.fill();ctx.stroke();
+   ctx.font="900 "+(detail?11:10)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
    ctx.fillText(l.icon,x,y+0.5);
-   if(detail){ctx.font="900 13px system-ui";ctx.fillStyle="#fff";ctx.shadowColor="#000";ctx.shadowBlur=4;
-     ctx.fillText(l.label,x,y+30);
+   if(detail){var lx=x+(l.lx||0),ly=y+(l.ly||21);ctx.font="900 11.5px system-ui";ctx.fillStyle="#fff";ctx.shadowColor="#000";ctx.shadowBlur=4;
+     ctx.fillText(l.label,lx,ly);
      var pp2=window.__gzPlayerPos||{x:0,z:14};
-     ctx.font="700 11px system-ui";ctx.fillText(Math.round(Math.hypot(pp2.x-l.x,pp2.z-l.z))+"m・點我導航",x,y+46);ctx.shadowBlur=0}
+     ctx.font="700 10px system-ui";ctx.fillStyle="#ffe9f4";ctx.fillText(Math.round(Math.hypot(pp2.x-l.x,pp2.z-l.z))+"m",lx,ly+((l.ly||21)<0?-13:13));ctx.shadowBlur=0}
  });
  var p=window.__gzPlayerPos||{x:0,z:14};
  var ang=window.__gzMapAngle||0;
  ctx.save();ctx.translate(px(p.x),pz(p.z));ctx.rotate(ang);
  ctx.fillStyle="#fff";ctx.strokeStyle="#ff2f5e";ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(7,8);ctx.lineTo(0,4);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(6.5,7.5);ctx.lineTo(0,3.5);ctx.lineTo(-6.5,7.5);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.restore();
+ ctx.restore();ctx.strokeStyle="#f6c453";ctx.lineWidth=detail?5:4;ctx.beginPath();ctx.arc(W/2,H/2,Math.min(W,H)/2-3,0,7);ctx.stroke();
+ ctx.fillStyle="#ffd166";ctx.font="900 "+(detail?15:13)+"px system-ui";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=4;ctx.fillText("N",W/2,detail?22:18);ctx.shadowBlur=0;
 }
 var lastPos=null;
 setInterval(function(){
@@ -443,8 +448,8 @@ function init(){
    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">宮主世界地圖</b>'+
    '<span style="font-size:12px;opacity:.75">拖曳移動・滾輪/雙指縮放</span>'+
    '<button id="gz-map-close" style="border:1px solid #f6c453;background:#241447;color:#fff;border-radius:999px;padding:7px 16px;font-weight:900;cursor:pointer">關閉</button></div>'+
-   '<canvas id="gz-big-canvas" width="900" height="640" style="width:100%;border-radius:16px;display:block;touch-action:none;filter:none"></canvas>'+
-   '<div style="margin-top:10px;font-size:13px;font-weight:900">🧭 點地圖上的大圖示，或點下面按鈕，就會出現粉紅導航線</div>'+
+   '<canvas id="gz-big-canvas" width="760" height="760" style="width:min(100%,560px);aspect-ratio:1/1;margin:0 auto;border-radius:50%;display:block;touch-action:none;filter:none"></canvas>'+
+   '<div style="margin-top:10px;font-size:13px;font-weight:900">🧭 點地圖上的圓形標點，或點下面按鈕，就會出現粉紅導航線</div>'+
    '<div style="margin-top:4px;font-size:12px;line-height:1.6;opacity:.8">粉紅箭頭＝你在這裡・🌴加州傳送陣＝西南內環角・⛪水晶大教堂／🏙台北101＝西南地標區・★星光舞台＝主城東側安全區・🪐NASA傳送陣＝東北內環角，Lv.20 去打 Boss・邊緣數字＝十國 Boss Rank 1→10</div>'+
    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">'+
    LANDMARKS.map(function(l){return '<button data-gznav="'+l.id+'" style="padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(90deg,rgba(236,72,153,.85),rgba(139,92,246,.85));color:#fff;font-weight:900;cursor:pointer;text-align:left">'+l.icon+' '+l.label+' →</button>'}).join("")+
@@ -456,7 +461,7 @@ function init(){
    '<button data-gzzoom="me" style="flex:1;padding:9px;border-radius:12px;border:1px solid #f6c453;background:#3b2a12;color:#ffd166;font-weight:900;cursor:pointer">回到玩家</button></div></div>';
    document.body.appendChild(ov);
    var cv=ov.querySelector("#gz-big-canvas");
-   var view={cx:0,cz:0,scale:1.05};
+   var view={cx:0,cz:0,scale:1.22};
    function render(){drawMap(cv,view,true)}
    render();
    var timer=setInterval(render,500);
