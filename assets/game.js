@@ -5631,13 +5631,13 @@ for(let gzCrossX of[58,116])for(let gzZ=-3.6;gzZ<=3.6;gzZ+=1.2){let gzStripe=new
 for(let gzX=56;gzX<=120;gzX+=12)for(let gzSide of[-1,1]){let gzPole=new j(new Wt(0.09,0.13,4.4,8),new Qe({color:"#334155",roughness:0.6}));gzPole.position.set(gzX,2.2,gzSide*6.6);gzPole.castShadow=!0;gzRoad.add(gzPole);
 let gzLamp=new j(new Jn(0.3,12,10),new Qe({color:"#fff7cc",emissive:"#ffd166",emissiveIntensity:1.3}));gzLamp.position.set(gzX,4.55,gzSide*6.6);gzRoad.add(gzLamp)}
 let gzRoadSign=this.gzSign("星光舞台大道 →",5.2,"rgba(8,47,73,0.9)","#38bdf8");gzRoadSign.position.set(60,3.6,-7.6);gzRoad.add(gzRoadSign);
-gzRoad.userData.gzCullRadius=100000;n.add(gzRoad);
+gzRoad.userData.gzCullRadius=100000;/* v51 舞台下方現代車道拿掉，不加入場景 */
 /* v24 地圖稽核：道路全連通不准斷頭——舞台→四角傳送陣對角路、四角方環、101大道西延接舞台東延接入口、四角外延接Boss環、Boss傳送陣外環路 */
-{let gzPathM=new Qe({color:"#b8a888",roughness:0.95}),gzPathM2=new Qe({color:"#9c8f74",roughness:0.95});
+{let gzPathM=new Qe({color:"#9a6a38",roughness:0.95}),gzPathM2=new Qe({color:"#7d5228",roughness:0.95}),gzPathM3=new Qe({color:"#b07f45",roughness:0.95});
 let gzPath=(x1,z1,x2,z2,w,mat)=>{let len=Math.hypot(x2-x1,z2-z1),seg=Math.max(1,Math.round(len/6));
  for(let i=0;i<seg;i++){let t0=i/seg,t1=(i+1)/seg,mx=x1+(x2-x1)*(t0+t1)/2,mz=z1+(z2-z1)*(t0+t1)/2;
   if(Math.hypot(mx,mz)<15)continue; /* 舞台廣場內不鋪 */
-  let m=new j(new xn(len/seg+0.4,0.12,w),mat||gzPathM);
+  let m=new j(new xn(len/seg+0.4,0.12,w),i%2?gzPathM3:(mat||gzPathM)); /* 木板交錯色 */
   m.position.set(mx,Pt(mx,mz)+0.07,mz);m.rotation.y=-Math.atan2(z2-z1,x2-x1);m.receiveShadow=!0;n.add(m)}};
 /* v42 整齊規劃：十字主幹（東西 z=0 貫穿中央廣場→星光舞台；南北 x=0）+內環（±76 四角傳送陣）+外環（±221/±232 Boss傳送陣），全部直角無斜路 */
 gzPath(-221,0,221,0,6,gzPathM2);gzPath(0,-232,0,232,6,gzPathM2);
@@ -5678,9 +5678,9 @@ setTimeout(()=>{window.gzAssetBuffer("assets/buildings/taipei101.glb").then((buf
 }).catch((err)=>{try{console.warn("101 load failed",err)}catch(e){}})},900);
 /* v25 水晶大教堂（西側，不擋舞台/101大道）+ 野外地形（切除城市中心，不覆蓋城市）懶載入不壓縮 */
 this.gzCathedral=null;this.gzTerrain=null;
-{let gzRoadM=new Qe({color:"#8d8578",roughness:0.95});
+{let gzRoadM=new Qe({color:"#8a5a33",roughness:0.95});
   /* v29 101大道：西南傳送陣(-76,76)直線直達101正門前廣場(-95,143)與正門同軸，車道在101前面；中途(-85.5,109.5)分岔教堂支線到教堂門(-137,118)。分段路面貼合Pt高度、無碰撞牆 */
-  let gzAsphaltM=new Qe({color:"#3f4450",roughness:0.92}),gzWalkM=new Qe({color:"#cfc9bd",roughness:0.9}),gzShoulderM=new Qe({color:"#7d8a6a",roughness:1}),gzDashM=new Qe({color:"#f8fafc",roughness:0.7}),gzEdgeM2=new Qe({color:"#fbbf24",roughness:0.7});
+  let gzAsphaltM=new Qe({color:"#8a5a33",roughness:0.95}),gzWalkM=new Qe({color:"#a9743f",roughness:0.95}),gzShoulderM=new Qe({color:"#6b4423",roughness:1}),gzDashM=new Qe({color:"#5d3a1e",roughness:0.95}),gzEdgeM2=new Qe({color:"#6b4423",roughness:0.95}); /* v51 木頭道路，無現代柏油白黃線 */
   let gzAvenue=(ax,az,bx,bz,w,lamps)=>{
     let dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len,px=-uz,pz=ux,rot=-Math.atan2(dz,dx);
     let steps=Math.max(2,Math.round(len/5.5)),segLen=len/steps;
