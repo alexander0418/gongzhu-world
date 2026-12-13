@@ -4078,7 +4078,7 @@ var GZ_COURT={x:GZ_BB_PLANET.center.x,z:GZ_BB_PLANET.center.z,radius:27,hoopX:10
 var GZ_RACE_PLANET={portal:{x:-76,z:-76},center:{x:760,z:-520},radius:480,height:6,exit:{x:448,z:-338},grid:{x:454,z:-323},npc:{x:464,z:-338}};
 /* 5x grand-prix layout: every control point scaled x5 from the original street circuit */
 var GZ_RACE_TRACK=[[-290,200],[-100,220],[125,220],[290,190],[360,100],[330,10],[370,-80],[290,-170],[150,-140],[60,-210],[-60,-170],[-150,-230],[-275,-190],[-350,-90],[-300,0],[-360,90],[-330,170]];
-var GZ_CA_PLANET={portal:{x:-76,z:76},center:{x:-760,z:520},radius:114,height:6};var GZ_101={x:-102,z:168,scale:0.55,damperY:57.2,deckY:72.6,roofY:77.4,rotY:2.866,frontX:0.272,frontZ:-0.962,doorX:-99.3,doorZ:158.4,plazaX:-95,plazaZ:143}; /* v29 正門朝東北來路：模型正門(噴泉/裙樓入口/自帶車道)在本地+Z，rotY=164度把+Z轉向(0.272,-0.962)，與西南傳送陣(-76,76)->正門前廣場(-95,143)直線大道同軸 */ var GZ_RACE_CAR_ID="gz_formula";
+var GZ_CA_PLANET={portal:{x:-76,z:76},center:{x:-760,z:520},radius:114,height:6};var GZ_101={x:-102,z:168,scale:0.825,damperY:85.8,deckY:108.9,roofY:116.1,rotY:2.866,frontX:0.272,frontZ:-0.962,doorX:-99.3,doorZ:158.4,plazaX:-95,plazaZ:143}; /* v29 正門朝東北來路：模型正門(噴泉/裙樓入口/自帶車道)在本地+Z，rotY=164度把+Z轉向(0.272,-0.962)，與西南傳送陣(-76,76)->正門前廣場(-95,143)直線大道同軸 */ var GZ_RACE_CAR_ID="gz_formula";
 var GZ_STORY_BOSSES=[
 {story:!0,order:1,rank:1,id:"story1",country:"星穹星球・主線 1/5",title:"星門守衛",direction:"主城東側星門傳送陣",flag:"#37c8ff",flagAccent:"#dff6ff",portal:GZ_PLANET.portal,arena:{x:GZ_PLANET.arena.x,z:GZ_PLANET.arena.z,radius:GZ_PLANET.arena.radius},pattern:"charge",patternName:"星塵連衝",phase2:"衝撞加速並召喚星塵守衛",phase3:"狂暴三連衝",minionIds:["wolf","lanternmoth"],reward:{gold:6000,star:260,tickets:6,exp:900},storyText:"星門開啟的第一道試煉，守衛不讓弱者踏上星穹星球。",def:Fo({id:"story_boss1",name:"星門守衛・蒼牙丸",level:22,hp:5200,atk:40,exp:900,gold:[5000,6500],starChance:1,speed:4.2,scale:2.35,color:"#2b5a8a",accent:"#7ee7ff",shape:"wolf",attackRange:4.8,trait:"衝撞前會刨地，橫移躲開後反擊"})},
 {story:!0,order:2,rank:2,id:"story2",country:"星穹星球・主線 2/5",title:"隕星魔像",direction:"主城東側星門傳送陣",flag:"#ffb020",flagAccent:"#fff1d6",portal:GZ_PLANET.portal,arena:{x:GZ_PLANET.arena.x,z:GZ_PLANET.arena.z,radius:GZ_PLANET.arena.radius},pattern:"aoe",patternName:"隕星砸地",phase2:"雙重長條紅區砸地",phase3:"砸地範圍擴大並加速",minionIds:["rockbeast","cliffcrab"],reward:{gold:9000,star:380,tickets:8,exp:1300},storyText:"從天而降的隕星化成魔像，擋住通往星球核心的路。",def:Fo({id:"story_boss2",name:"隕星魔像・岩星丸",level:28,hp:6800,atk:47,exp:1300,gold:[7500,9500],starChance:1,speed:2.8,scale:2.55,color:"#6a4a3a",accent:"#ffb020",shape:"golem",attackRange:5.8,trait:"長條紅區砸地很痛，離開長條紅區再輸出"})},
@@ -4899,12 +4899,12 @@ window.__gzAssetCache=window.__gzAssetCache||{};
 window.__gzHeavyChain=Promise.resolve();
 window.gzWaitPlaying=function(){return new Promise((res)=>{let t0=Date.now();let iv=setInterval(()=>{if(window.__gzPlaying||Date.now()-t0>90000){clearInterval(iv);res()}},400)})};
 window.__gzFetchAsset=async function(path){
-  let counts={"assets/buildings/merged_city.glb":8,"assets/buildings/crystal_cathedral.glb":8,"assets/buildings/terrain_grassland.glb":16,"assets/buildings/planet20_nasa.glb":64,"assets/intro.mp4":16,"assets/boss_unlock.mp4":8,"assets/wings/wing_seraph.glb":4,"assets/buildings/california.glb":4};
+  let counts={"assets/buildings/merged_city.glb":8,"assets/buildings/crystal_cathedral.glb":8,"assets/buildings/terrain_grassland.glb":16,"assets/buildings/planet20_nasa.glb":64,"assets/intro.mp4":16,"assets/boss_unlock.mp4":8,"assets/wings/wing_seraph.glb":4,"assets/buildings/california.glb":16};
   let n=counts[path];
   if(n){
     let parts=new Array(n),idx=0,doneParts=0;
-    async function worker(){while(idx<n){let i=idx++,lastErr=null;for(let attempt=0;attempt<4&&parts[i]==null;attempt++){try{let ctl=typeof AbortController!=="undefined"?new AbortController():null;let tm=ctl?setTimeout(()=>ctl.abort(),60000):null;let r=await fetch(path+".part"+(i+1)+".b64.txt",Object.assign(ctl?{signal:ctl.signal}:{},attempt?{cache:"reload"}:{}));if(tm)clearTimeout(tm);if(!r.ok)throw new Error("asset part "+path+" "+(i+1)+" http "+r.status);parts[i]=await r.text()}catch(err){lastErr=err;await new Promise((res)=>setTimeout(res,800*(attempt+1)))}}if(parts[i]==null)throw lastErr||new Error("asset part "+path+" "+(i+1));doneParts++;try{if(window.__gzOnAssetProgress)window.__gzOnAssetProgress(path,doneParts/n)}catch(e){}}} /* v60 分段逾時60秒+重試4次(不用?retry查詢字串，itch靜態CDN會擋)，單段卡住不再整包等10分鐘 */
-    await Promise.all(Array.from({length:Math.min(6,n)},worker));
+    async function worker(){while(idx<n){let i=idx++,lastErr=null;for(let attempt=0;attempt<6&&parts[i]==null;attempt++){try{let ctl=typeof AbortController!=="undefined"?new AbortController():null;let tm=ctl?setTimeout(()=>ctl.abort(),90000):null;let r=await fetch(path+".part"+(i+1)+".b64.txt",Object.assign(ctl?{signal:ctl.signal}:{},attempt?{cache:"reload"}:{}));if(!r.ok)throw new Error("asset part "+path+" "+(i+1)+" http "+r.status);let txt=await r.text();if(tm)clearTimeout(tm);txt=txt.trim();if(txt.length<1000||txt[0]==="<")throw new Error("asset part "+path+" "+(i+1)+" bad "+txt.length);parts[i]=txt}catch(err){lastErr=err;await new Promise((res)=>setTimeout(res,800*(attempt+1)))}}if(parts[i]==null)throw lastErr||new Error("asset part "+path+" "+(i+1));doneParts++;try{if(window.__gzOnAssetProgress)window.__gzOnAssetProgress(path,doneParts/n)}catch(e){}}} /* v60 分段逾時60秒+重試4次(不用?retry查詢字串，itch靜態CDN會擋)，單段卡住不再整包等10分鐘 */
+    await Promise.all(Array.from({length:Math.min(path.indexOf("california")>=0?2:6,n)},worker)); /* v68 加州16小段+2併發，避免itch CDN單段卡死整包5%失敗 */
     return window.gzPartsToBuffer(parts);
   }
   let order=location.hostname.endsWith("github.io")?[path+".b64.txt",path]:[path,path+".b64.txt"];
@@ -5168,13 +5168,13 @@ window.gzGroundMeshY=function(x,z,maxY){
    阻尼器/觀景台/頂樓玻璃牆實心夾在樓層半徑內，不穿牆、不掉下去 */
 window.gzCollide101=function(pos,prevX,prevZ){
  let dx=pos.x-GZ_101.x,dz=pos.z-GZ_101.z,d=Math.hypot(dx,dz);
- if(d>32||d<0.001)return;
- if(pos.y>50){
-   let lim=pos.y>=GZ_101.roofY-1?3.1:6.9;
+ if(d>48||d<0.001)return;
+ if(pos.y>75){
+   let lim=pos.y>=GZ_101.roofY-1?4.65:10.35;
    if(d>lim){pos.x=GZ_101.x+dx/d*lim;pos.z=GZ_101.z+dz/d*lim}
    return;
  }
- let pd=Math.hypot(prevX-GZ_101.x,prevZ-GZ_101.z),R=9.4;
+ let pd=Math.hypot(prevX-GZ_101.x,prevZ-GZ_101.z),R=14.1;
  let doorDot=(dx*GZ_101.frontX+dz*GZ_101.frontZ)/d;
  let inDoor=doorDot>0.955; /* 正門缺口約 +-17 度 */
  if(inDoor)return;
@@ -5842,17 +5842,17 @@ this.gzCathedral=null;this.gzTerrain=null;
   let gzCatSign=this.gzSign("水晶大教堂",7,"rgba(16,24,48,0.92)","#7ee7ff");gzCatSign.position.set(-131,4.2,127);gzCatSign.rotation.y=Math.PI/2;n.add(gzCatSign);
   let gz101Sign=this.gzSign("台北101・正門・電梯觀景台",7.5,"rgba(8,47,73,0.92)","#7ee7ff");gz101Sign.position.set(GZ_101.plazaX,5.4,GZ_101.plazaZ);gz101Sign.rotation.y=GZ_101.rotY;n.add(gz101Sign);
   let gzAveSign=this.gzSign("台北101大道・正門 →",6,"rgba(8,47,73,0.92)","#7ee7ff");gzAveSign.position.set(-68.3,4.6,78.2);gzAveSign.rotation.y=2.356;n.add(gzAveSign);
- let gzCatLight=new Ig(0xa5f3fc,900,85,1.8);gzCatLight.position.set(-168,17,118);n.add(gzCatLight);
- let gz101Light=new Ig(0x7ee7ff,650,95,1.8);gz101Light.position.set(GZ_101.x,58,GZ_101.z);n.add(gz101Light);
+ let gzCatLight=new Ig(0xa5f3fc,900,85,1.8);gzCatLight.position.set(-168,25.5,118);n.add(gzCatLight);
+ let gz101Light=new Ig(0x7ee7ff,650,95,1.8);gz101Light.position.set(GZ_101.x,87,GZ_101.z);n.add(gz101Light);
  let gzStageSpot=new Ig(0xffd6ec,420,55,1.8);gzStageSpot.position.set(70,15,-4);n.add(gzStageSpot);
- let gzPlaza=new j(new xn(66,0.18,52),new Qe({color:"#b9b2a4",roughness:0.9}));gzPlaza.position.set(-166,0.16,118);gzPlaza.receiveShadow=!0;n.add(gzPlaza);
- let gz101Plaza=new j(new xn(56,1.2,60),new Qe({color:"#a8b0b8",roughness:0.9}));gz101Plaza.position.set(GZ_101.x+GZ_101.frontX*4,-0.35,GZ_101.z+GZ_101.frontZ*4);gz101Plaza.rotation.y=GZ_101.rotY;gz101Plaza.receiveShadow=!0;n.add(gz101Plaza); /* v29 正門廣場台面與101同向，頂面0.25=Pt */
+ let gzPlaza=new j(new xn(99,0.18,78),new Qe({color:"#b9b2a4",roughness:0.9}));gzPlaza.position.set(-166,0.16,118);gzPlaza.receiveShadow=!0;n.add(gzPlaza);
+ let gz101Plaza=new j(new xn(84,1.2,90),new Qe({color:"#a8b0b8",roughness:0.9}));gz101Plaza.position.set(GZ_101.x+GZ_101.frontX*4,-0.35,GZ_101.z+GZ_101.frontZ*4);gz101Plaza.rotation.y=GZ_101.rotY;gz101Plaza.receiveShadow=!0;n.add(gz101Plaza); /* v29 正門廣場台面與101同向，頂面0.25=Pt */
  let gzHub=new j(new Wt(15,15,0.16,40),new Qe({color:"#d6cbb8",roughness:0.9}));gzHub.position.set(0,0.1,0);gzHub.receiveShadow=!0;n.add(gzHub);
  let gzHubSign=this.gzSign("中央廣場・道路樞紐 → 東側星光舞台 / 西南101教堂",8,"rgba(30,16,48,0.9)","#ffd166");gzHubSign.position.set(0,5.2,10);n.add(gzHubSign);
  let gzStageSign=this.gzSign("★ 星光舞台（安全區回血）",7,"rgba(60,16,48,0.92)","#ff9ecb");gzStageSign.position.set(70,6,12);n.add(gzStageSign);}
 setTimeout(()=>{window.gzAssetBuffer("assets/buildings/crystal_cathedral.glb").then((buf)=>{
   let model=gzBuildModel(buf),g=model.group;
-  g.position.set(-168,0.25,118);g.scale.setScalar(0.32);g.rotation.y=Math.PI/2;g.userData.gzCullRadius=100000;
+  g.position.set(-168,0.25,118);g.scale.setScalar(0.48);g.rotation.y=Math.PI/2;g.userData.gzCullRadius=100000;
   g.traverse((o)=>{o.frustumCulled=!1;if(o.isMesh){o.castShadow=!0;o.receiveShadow=!0}});
   n.add(g);this.gzCathedral=g;
   try{this.cb.onToast("水晶大教堂載入完成！在西南地標區，沿地標大道走中央門可進室內，旁邊就是台北101。")}catch(e){}
@@ -6059,13 +6059,13 @@ gzUpdateWalkNpcs(dt){
 }
 gzLoadCalifornia(attempt){if(this.gzCaliforniaLoaded||this.gzCaliforniaLoading)return;this.gzCaliforniaLoading=!0;attempt=attempt||0;
   window.gzAssetBuffer("assets/buildings/california.glb").then((buf)=>{
-    if(!buf||buf.byteLength<6000000)throw new Error("california glb incomplete "+(buf&&buf.byteLength)); /* v60 驗證完整才進，半截檔自動重試 */
+    if(!buf||buf.byteLength<1000000||new Uint8Array(buf,0,4).join(",")!=="103,108,84,70")throw new Error("california glb incomplete "+(buf&&buf.byteLength)); /* v60 驗證完整才進，半截檔自動重試 */
     let model=gzBuildModel(buf),g=model.group;
     g.position.set(GZ_CA_PLANET.center.x,GZ_CA_PLANET.height,GZ_CA_PLANET.center.z);g.scale.setScalar(0.5);g.userData.gzCullRadius=100000; /* v43 大小少一半 */
     g.traverse((o)=>{o.frustumCulled=!1;if(o.isMesh){o.castShadow=!1;o.receiveShadow=(this.perfTier||0)<2}});
     /* v43 海浪浪花保留 v59 低配不收陰影 */g.visible=!!this.californiaMode;this.scene.add(g);this.gzCalifornia=g;if(this.gzSetNasaVisibility)this.gzSetNasaVisibility();this.gzCaliforniaLoaded=!0;this.gzCaliforniaLoading=!1;if(this.gzCaBase)this.gzCaBase.visible=!1;if(this.gzCaliforniaPending){this.gzCaliforniaPending=!1;this.gzSetTeleportProgress(1,"載入完成，出發去加州！");setTimeout(()=>{this.gzHideTeleportLoading();this.gzDoEnterCalifornia()},450)}
   }).catch((err)=>{this.gzCaliforniaLoading=!1;try{console.warn("california load failed attempt",attempt,err)}catch(e){};
-    if(attempt<3){ /* v60 自動重試3次，載入畫面不關、人不被踢回主城 */ if(this.gzCaliforniaPending)this.gzSetTeleportProgress(0.05,"載入失敗，自動重試中（"+(attempt+1)+"/3）…"); setTimeout(()=>this.gzLoadCalifornia(attempt+1),1500*(attempt+1)); return}
+    if(attempt<5){ /* v68 自動重試5次，載入畫面不關、人不被踢回主城 */ if(this.gzCaliforniaPending)this.gzSetTeleportProgress(0.05,"載入失敗，自動重試中（"+(attempt+1)+"/5）…"); setTimeout(()=>this.gzLoadCalifornia(attempt+1),1500*(attempt+1)); return}
     this.gzCaliforniaPending=!1;this.gzHideTeleportLoading();
     this.cb.onToast?.("加州星球載入失敗，先留在主城，之後再踩一次傳送陣試試。")});}
 gzLoadPlain(){if(this.gzPlainLoaded||this.gzPlainLoading)return;this.gzPlainLoading=!0;
