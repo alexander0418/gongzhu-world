@@ -636,10 +636,11 @@ async function fetchAsset(path){
       await Promise.all(Array.from({length:Math.min(path.indexOf("california")>=0?2:4,n)},worker));
       buf=await decodeParts(parts);
     }catch(partsErr){
-      /* v70 備援：分段全失敗時抓雲端版複製過來的單檔 california.glb.b64.txt */
-      var fb=await fetchCached(path+".b64.txt",true);
-      if(!fb.ok)throw partsErr;
-      buf=await decodeParts([await fb.text()]);
+      /* v70 備援：分段全失敗時抓雲端版複製過來的 california.glb（切兩半 fallback1+2 拼回，單檔太大推不上 GitHub） */
+      var fb1=await fetchCached(path+".fallback1.b64.txt",true);
+      var fb2=await fetchCached(path+".fallback2.b64.txt",true);
+      if(!fb1.ok||!fb2.ok)throw partsErr;
+      buf=await decodeParts([await fb1.text(),await fb2.text()]);
     }
   }else{
     var order=location.hostname.endsWith("github.io")?[path+".b64.txt",path]:[path,path+".b64.txt"],done=false;
