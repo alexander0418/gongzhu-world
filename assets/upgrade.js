@@ -583,7 +583,7 @@ function waitNear(x,z,dist,maxMs){
 window.gzAssetBuffer=function(path){
   if(mem.has(path))return mem.get(path);
   var isCity=/merged_city\.glb$/.test(path),isTerrain=/terrain_grassland\.glb$/.test(path),isCathedral=/crystal_cathedral\.glb$/.test(path);
-  var heavy=isCity||isTerrain||isCathedral;
+  var heavy=isTerrain||isCathedral; /* v50 房子(merged_city)不等進遊戲，載入畫面就先載 */
   var job=async function(){
     if(heavy)await waitPlaying();
     if(isTerrain)await new Promise(function(r){setTimeout(r,6000);});
@@ -657,4 +657,44 @@ function init(){
   apply();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+/* v50 載入門檻：房子載好100%才進遊戲，80%不進 */
+(function(){
+"use strict";
+if(window.__gzLoadGate)return;window.__gzLoadGate=1;
+var bypass=false;
+function overlay(pct,txt){
+  var el=document.getElementById("gz-load-gate");
+  if(!el){
+    el=document.createElement("div");el.id="gz-load-gate";
+    el.style.cssText="position:fixed;inset:0;z-index:99997;background:linear-gradient(180deg,#1a1040,#14082e);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;text-align:center;padding:24px";
+    el.innerHTML='<div style="font-size:28px;font-weight:900;letter-spacing:.2em">宮主世界</div><div id="gz-gate-txt" style="margin:18px 0 10px;opacity:.9"></div><div style="width:min(86vw,380px);height:14px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden"><div id="gz-gate-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#ff6fb5,#8b5cf6);transition:width .3s"></div></div><div id="gz-gate-pct" style="margin-top:10px;font-weight:800"></div>';
+    document.body.appendChild(el);
+  }
+  el.style.display="flex";
+  document.getElementById("gz-gate-fill").style.width=pct+"%";
+  document.getElementById("gz-gate-pct").textContent=Math.floor(pct)+"%";
+  document.getElementById("gz-gate-txt").textContent=txt;
+  return el;
+}
+document.addEventListener("click",function(ev){
+  if(bypass)return;
+  var btn=ev.target.closest&&ev.target.closest("button");
+  if(!btn||!/開始冒險|Start/.test(btn.textContent||""))return;
+  if(window.__gzCityLoaded)return;
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+  var pct=80;overlay(pct,"房子載入中，載好才進遊戲…");
+  var iv=setInterval(function(){
+    if(window.__gzCityLoaded){
+      clearInterval(iv);overlay(100,"載入完成！");
+      setTimeout(function(){
+        var el=document.getElementById("gz-load-gate");if(el)el.style.display="none";
+        bypass=true;btn.click();setTimeout(function(){bypass=false;},500);
+      },350);
+    }else{
+      pct=Math.min(99,pct+1);overlay(pct,"房子載入中，載好才進遊戲…");
+    }
+  },400);
+},true);
 })();

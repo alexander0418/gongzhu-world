@@ -5657,16 +5657,16 @@ let gzCap=new j(new Ut(gzRad*0.30,gzH*0.30,42,3),new Qe({color:"#f4f9ff",roughne
 gzCap.position.set(gzM.position.x,gzH-4-gzH*0.17,gzM.position.z);gzMounts.add(gzCap)}
 gzMounts.visible=!1;gzMounts.userData.gzCullRadius=100000;n.add(gzMounts)} /* v40 全平地：遠山背景移除，不留坡面破圖 */
 /* 合併城市 v12：夢幻城市+星光舞台放主城中心（懶載入、失敗保留原主城不黑屏、不進距離剔除） */
-this.gzMergedCity=null;this.gzMergedCityLoaded=!1;
+this.gzMergedCity=null;this.gzMergedCityLoaded=!1;window.__gzCityLoaded=!1;
 try{this.cb.onToast("🏙 主城城市載入中（完整畫質）…")}catch(e){}
 setTimeout(()=>{window.gzAssetBuffer("assets/buildings/merged_city.glb").then((buf)=>{
   let model=gzBuildModel(buf),g=model.group;
   g.position.set(70,0.05,0);g.scale.setScalar(0.55);g.userData.gzCullRadius=100000;
   g.traverse((o)=>{o.frustumCulled=!1;if(o.isMesh){o.castShadow=!0;o.receiveShadow=!0;let mn=(o.material&&o.material.name)||o.name||"";if(/^(Rock|Rock_Dark|Snow|Shadow_Disc|Contact_Shadow)/.test(mn))o.visible=!1}});
-  n.add(g);this.gzMergedCity=g;this.gzMergedCityLoaded=!0;
+  n.add(g);this.gzMergedCity=g;this.gzMergedCityLoaded=!0;window.__gzCityLoaded=!0;
   if(this.gzTownRow)this.gzTownRow.visible=!1; /* 排屋橫跨新城市北街，城市載入後隱藏避免房子在車道 */
   try{this.cb.onToast("🏙 主城城市載入完成！星光舞台在城市東側，中央是廣場道路樞紐，傳送陣在四角淨空廣場。")}catch(e){}
-}).catch((err)=>{try{console.warn("merged city load failed, keep original city",err);this.cb.onToast("城市模型載入失敗，先用原主城，再重新整理試試。")}catch(e){}})},600);
+}).catch((err)=>{try{window.__gzCityLoaded=!0;console.warn("merged city load failed, keep original city",err);this.cb.onToast("城市模型載入失敗，先用原主城，再重新整理試試。")}catch(e){}})},600);
 /* 台北101地標 v29：西南地標、正門朝東北對齊101大道、電梯大廳->阻尼器層->觀景台、金球擺動 */
 this.gz101Floor=0;
 setTimeout(()=>{window.gzAssetBuffer("assets/buildings/taipei101.glb").then((buf)=>{
