@@ -4335,7 +4335,7 @@ function gzCreateRig(def,clothesColor,pantsColor){
     while(cached.weaponMount.children.length)cached.weaponMount.remove(cached.weaponMount.children[0]);
     return cached;
   }
-  let group=new Ze;group.scale.setScalar(0.62); /* v53 角色本體再縮小比例（0.78->0.62），與建築/門/道路比例更合理 */
+  let group=new Ze;group.scale.setScalar(0.88); /* v67 人物變小修復：0.62->0.88，與NPC/建築/道路比例一致，不再細小 */
   let hips=gzDummyBone(0,0.94,0,group);
   let torso=gzDummyBone(0,0.22,0,hips);
   let head=gzDummyBone(0,0.40,0,torso);
