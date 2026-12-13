@@ -1,4 +1,4 @@
-/* 宮主世界升級層 v17 半寫實氛圍：色調分區、暗角、發光後製感（不改玩法） */
+/* 星光世界升級層 v17 半寫實氛圍：色調分區、暗角、發光後製感（不改玩法） */
 (function(){
 "use strict";
 var REGIONS=[
@@ -104,7 +104,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
 "use strict";
 var SCENES=[
- {t:"和平的家園",b:"宮主世界本來很和平。星光舞台的歌聲、商店街的笑聲，是居民每天的日常。",c:"linear-gradient(180deg,#2e6db0,#f4e4c4 70%,#5d9a4e)",e:"🏙"},
+ {t:"和平的家園",b:"星光世界本來很和平。星光舞台的歌聲、商店街的笑聲，是居民每天的日常。",c:"linear-gradient(180deg,#2e6db0,#f4e4c4 70%,#5d9a4e)",e:"🏙"},
  {t:"怪物入侵",b:"那一天，天空裂開了。怪物軍團衝進城市，攤位翻倒，居民四處逃跑——",c:"linear-gradient(180deg,#1a1030,#5a2440 60%,#2a2a35)",e:"👹"},
  {t:"英雄集結",b:"就在這時，英雄們站了出來。她們正是你將在卡池中相遇的夥伴——用各自的技能擋下怪物，救出居民！",c:"linear-gradient(180deg,#3a2a6b,#a78bfa 65%,#ffd6ec)",e:"🦸"},
  {t:"九大幹部",b:"怪物軍團由九大幹部率領，盤據在主世界邊緣：Rank 1 到 Rank 9，一個比一個兇悍。",c:"linear-gradient(180deg,#101018,#3a3a55 70%,#14141f)",e:"👑"},
@@ -255,7 +255,7 @@ function chatFace(npc){
 }
 function phone(){
  var met=NPCS.filter(function(n){return state.met[n.id];});
- var html='<h2 style="margin:0 0 4px">📱 宮主手機</h2><div style="color:#ffd6ec;font-size:13px;margin-bottom:12px">當面聊過的 NPC 才能傳訊息</div>';
+ var html='<h2 style="margin:0 0 4px">📱 星光手機</h2><div style="color:#ffd6ec;font-size:13px;margin-bottom:12px">當面聊過的 NPC 才能傳訊息</div>';
  if(!met.length)html+='<p style="line-height:1.8">還沒有聯絡人。先在各地找 NPC 當面聊天吧！</p>';
  met.forEach(function(n){html+='<button data-id="'+n.id+'" style="display:flex;gap:10px;align-items:center;width:100%;padding:12px;margin:6px 0;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:15px"><span style="font-size:28px">'+n.face+'</span>'+n.name+'<span style="margin-left:auto;color:#ffd6ec">好感 '+(state.aff[n.id]||0)+'</span></button>';});
  html+='<h3 style="margin:16px 0 6px">情報筆記</h3>';
@@ -288,7 +288,7 @@ function message(npc){
 function init(){
  /* v22: 移除常駐「附近居民」按鈕（擋視線）；走近 NPC 才出現小互動提示。手機改小圓鈕。 */
  var phoneBtn=document.createElement("button");
- phoneBtn.textContent="📱";phoneBtn.title="宮主手機";
+ phoneBtn.textContent="📱";phoneBtn.title="星光手機";
  phoneBtn.style.cssText="position:fixed;right:12px;bottom:118px;z-index:9996;width:46px;height:46px;border-radius:50%;border:2px solid #f6c453;background:rgba(36,26,77,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)";
  phoneBtn.onclick=phone;document.body.appendChild(phoneBtn);
  var tip=document.createElement("button");
@@ -445,7 +445,7 @@ function init(){
    var ov=document.createElement("div");ov.id="gz-bigmap";
    ov.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(5,8,18,.78);display:flex;align-items:center;justify-content:center;padding:14px";
    ov.innerHTML='<div style="width:min(760px,96vw);background:linear-gradient(180deg,#141c30,#0b1020);border:2px solid #f6c453;border-radius:24px;padding:14px;color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.65)">'+
-   '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">宮主世界地圖</b>'+
+   '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">星光世界地圖</b>'+
    '<span style="font-size:12px;opacity:.75">拖曳移動・滾輪/雙指縮放</span>'+
    '<button id="gz-map-close" style="border:1px solid #f6c453;background:#241447;color:#fff;border-radius:999px;padding:7px 16px;font-weight:900;cursor:pointer">關閉</button></div>'+
    '<canvas id="gz-big-canvas" width="760" height="760" style="width:min(100%,560px);aspect-ratio:1/1;margin:0 auto;border-radius:50%;display:block;touch-action:none;filter:none"></canvas>'+
@@ -685,7 +685,7 @@ waitPlaying().then(function(){
 "use strict";
 if(window.__gzI18n)return;window.__gzI18n=1;
 var DICT={
-"宮主世界":"Gongzhu World","選單":"Menu","角色":"Characters","武器":"Weapons","裝備":"Gear","翅膀":"Wings","圖鑑":"Codex","抽卡":"Gacha","商店":"Shop","地圖":"Map","任務":"Quests","任務清單":"Quest List","主線劇情":"Main Story","傳送":"Teleport","車庫":"Garage","技能":"Skill","角色技":"Character Skill","大招":"Ultimate","攻擊":"Attack","翻滾":"Roll","跳・滑翔":"Jump / Glide","跳躍":"Jump","滑翔":"Glide","設定":"Settings","畫質":"Graphics","高":"High","中":"Medium","低":"Low","音樂":"Music","音效":"SFX","關閉":"Close","確認":"Confirm","取消":"Cancel","返回":"Back","開始遊戲":"Start Game","繼續遊戲":"Continue","新遊戲":"New Game","登入":"Log In","註冊":"Register","帳號":"Account","密碼":"Password","本地帳號":"Local Account","存檔":"Save","存檔碼":"Save Code","匯出":"Export","匯入":"Import","複製":"Copy","已擁有":"Owned","未擁有":"Not Owned","升級":"Level Up","突破":"Ascend","強化":"Enhance","裝備中":"Equipped","穿上":"Equip","卸下":"Unequip","購買":"Buy","金幣":"Gold","星幣":"Star Coins","抽卡券":"Gacha Tickets","免費":"Free","十連抽":"10x Pull","單抽":"1x Pull","保底":"Pity","限定":"Limited","常駐":"Standard","主城":"Main City","東側星光舞台":"East Starlight Stage","星光舞台":"Starlight Stage","中央廣場":"Central Plaza","水晶大教堂":"Crystal Cathedral","台北101":"Taipei 101","加州傳送陣":"California Portal","加州星球":"California Planet","傳送陣":"Portal","導航":"Navigate","清除導航":"Clear Navigation","你在這裡":"You are here","距離":"Distance","十國 Boss":"Ten Bosses","新手期":"Beginner","中高級":"Intermediate","進階期":"Advanced","炫耀期":"Master","滿級":"Max Level","等級":"Level","經驗":"EXP","生命":"HP","攻擊力":"ATK","防禦":"DEF","速度":"Speed","暴擊":"Crit","回復":"Heal","倒下了":"You Died","重生":"Respawn","勝利":"Victory","失敗":"Defeat","挑戰":"Challenge","進入":"Enter","離開":"Leave","對話":"Talk","聊天":"Chat","手機":"Phone","附近居民":"Residents","情報":"Info","筆記":"Notes","好感度":"Affinity","酒屋":"Tavern","攤販":"Stalls","溫泉":"Hot Spring","安全區":"Safe Zone","怪物":"Monsters","精英":"Elite","巨型":"Giant","一般":"Normal","星澪":"Mio","梓晴":"Ziqing","學院凜":"Rin","璃月":"Liyue","炎華":"Yanhua","霜音":"Shuangyin","雷音":"Leiyin","森羅":"Senluo","嵐緋":"Lanfei","海璃":"Haili","風鈴":"Fengling","櫻乃":"Yingnai","夢璃":"Mengli","陽葵":"Yangkui","鈴音":"Lingyin","初次冒險":"First Adventure","可領獎":"Reward Ready","領取":"Claim","已領取":"Claimed","進行中":"In Progress","已完成":"Completed","未解鎖":"Locked","解鎖":"Unlock","需要":"Requires","目前":"Current","選擇":"Select","切換":"Switch","出戰":"Deploy","隊伍":"Team","背包":"Bag","道具":"Items","素材":"Materials","套裝":"Set","效果":"Effect","介紹":"About","玩法":"How to Play","操作":"Controls","移動":"Move","視角":"Camera","全螢幕":"Fullscreen","請橫向遊玩":"Please rotate to landscape","先這樣玩":"Play anyway","橫向全螢幕開始":"Landscape Fullscreen","載入中":"Loading","請稍候":"Please wait","錯誤":"Error","成功":"Success","失敗了":"Failed","再試一次":"Try Again","投籃":"Shoot","上車":"Get In","下車":"Get Out","開車":"Drive","切歌":"Next Song","播放":"Play","暫停":"Pause","音量":"Volume","語言":"Language","中文":"Chinese","英文":"English"
+"星光世界":"Starlight World","選單":"Menu","角色":"Characters","武器":"Weapons","裝備":"Gear","翅膀":"Wings","圖鑑":"Codex","抽卡":"Gacha","商店":"Shop","地圖":"Map","任務":"Quests","任務清單":"Quest List","主線劇情":"Main Story","傳送":"Teleport","車庫":"Garage","技能":"Skill","角色技":"Character Skill","大招":"Ultimate","攻擊":"Attack","翻滾":"Roll","跳・滑翔":"Jump / Glide","跳躍":"Jump","滑翔":"Glide","設定":"Settings","畫質":"Graphics","高":"High","中":"Medium","低":"Low","音樂":"Music","音效":"SFX","關閉":"Close","確認":"Confirm","取消":"Cancel","返回":"Back","開始遊戲":"Start Game","繼續遊戲":"Continue","新遊戲":"New Game","登入":"Log In","註冊":"Register","帳號":"Account","密碼":"Password","本地帳號":"Local Account","存檔":"Save","存檔碼":"Save Code","匯出":"Export","匯入":"Import","複製":"Copy","已擁有":"Owned","未擁有":"Not Owned","升級":"Level Up","突破":"Ascend","強化":"Enhance","裝備中":"Equipped","穿上":"Equip","卸下":"Unequip","購買":"Buy","金幣":"Gold","星幣":"Star Coins","抽卡券":"Gacha Tickets","免費":"Free","十連抽":"10x Pull","單抽":"1x Pull","保底":"Pity","限定":"Limited","常駐":"Standard","主城":"Main City","東側星光舞台":"East Starlight Stage","星光舞台":"Starlight Stage","中央廣場":"Central Plaza","水晶大教堂":"Crystal Cathedral","台北101":"Taipei 101","加州傳送陣":"California Portal","加州星球":"California Planet","傳送陣":"Portal","導航":"Navigate","清除導航":"Clear Navigation","你在這裡":"You are here","距離":"Distance","十國 Boss":"Ten Bosses","新手期":"Beginner","中高級":"Intermediate","進階期":"Advanced","炫耀期":"Master","滿級":"Max Level","等級":"Level","經驗":"EXP","生命":"HP","攻擊力":"ATK","防禦":"DEF","速度":"Speed","暴擊":"Crit","回復":"Heal","倒下了":"You Died","重生":"Respawn","勝利":"Victory","失敗":"Defeat","挑戰":"Challenge","進入":"Enter","離開":"Leave","對話":"Talk","聊天":"Chat","手機":"Phone","附近居民":"Residents","情報":"Info","筆記":"Notes","好感度":"Affinity","酒屋":"Tavern","攤販":"Stalls","溫泉":"Hot Spring","安全區":"Safe Zone","怪物":"Monsters","精英":"Elite","巨型":"Giant","一般":"Normal","星澪":"Mio","梓晴":"Ziqing","學院凜":"Rin","璃月":"Liyue","炎華":"Yanhua","霜音":"Shuangyin","雷音":"Leiyin","森羅":"Senluo","嵐緋":"Lanfei","海璃":"Haili","風鈴":"Fengling","櫻乃":"Yingnai","夢璃":"Mengli","陽葵":"Yangkui","鈴音":"Lingyin","初次冒險":"First Adventure","可領獎":"Reward Ready","領取":"Claim","已領取":"Claimed","進行中":"In Progress","已完成":"Completed","未解鎖":"Locked","解鎖":"Unlock","需要":"Requires","目前":"Current","選擇":"Select","切換":"Switch","出戰":"Deploy","隊伍":"Team","背包":"Bag","道具":"Items","素材":"Materials","套裝":"Set","效果":"Effect","介紹":"About","玩法":"How to Play","操作":"Controls","移動":"Move","視角":"Camera","全螢幕":"Fullscreen","請橫向遊玩":"Please rotate to landscape","先這樣玩":"Play anyway","橫向全螢幕開始":"Landscape Fullscreen","載入中":"Loading","請稍候":"Please wait","錯誤":"Error","成功":"Success","失敗了":"Failed","再試一次":"Try Again","投籃":"Shoot","上車":"Get In","下車":"Get Out","開車":"Drive","切歌":"Next Song","播放":"Play","暫停":"Pause","音量":"Volume","語言":"Language","中文":"Chinese","英文":"English"
 };
 var KEYS=Object.keys(DICT).sort(function(a,b){return b.length-a.length;});
 var lang="zh";try{lang=localStorage.getItem("gz-lang")||"zh";}catch(e){}
@@ -694,7 +694,7 @@ var obs=null;
 function apply(){
   if(obs)obs.disconnect();
   try{
-    document.title=lang==="en"?"Gongzhu World":"宮主世界";
+    document.title=lang==="en"?"Starlight World":"星光世界";
     document.documentElement.lang=lang==="en"?"en":"zh-Hant";
     if(lang==="en"){
       var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
@@ -737,7 +737,7 @@ function overlay(pct,txt){
   if(!el){
     el=document.createElement("div");el.id="gz-load-gate";
     el.style.cssText="position:fixed;inset:0;z-index:99997;background:linear-gradient(180deg,#1a1040,#14082e);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;text-align:center;padding:24px";
-    el.innerHTML='<div style="font-size:28px;font-weight:900;letter-spacing:.2em">宮主世界</div><div id="gz-gate-txt" style="margin:18px 0 10px;opacity:.9"></div><div style="width:min(86vw,380px);height:14px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden"><div id="gz-gate-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#ff6fb5,#8b5cf6);transition:width .3s"></div></div><div id="gz-gate-pct" style="margin-top:10px;font-weight:800"></div>';
+    el.innerHTML='<div style="font-size:28px;font-weight:900;letter-spacing:.2em">星光世界</div><div id="gz-gate-txt" style="margin:18px 0 10px;opacity:.9"></div><div style="width:min(86vw,380px);height:14px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden"><div id="gz-gate-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#ff6fb5,#8b5cf6);transition:width .3s"></div></div><div id="gz-gate-pct" style="margin-top:10px;font-weight:800"></div>';
     document.body.appendChild(el);
   }
   el.style.display="flex";
