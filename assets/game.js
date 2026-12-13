@@ -5104,26 +5104,15 @@ function gzNasaRaw(x,y){
  if(ad<44){let deck=6.08;if(ad<=37.5)h=Math.max(h,deck);else{let t=gzFade((ad-37.5)/6.5);h=deck+(h-deck)*t}}
  return h}
 function Pt(e,n){
+ /* v40 全平地：主世界地面高度一律 0.05（教堂/101廣場台面 0.25、101電梯樓層、NASA星球除外），
+    不再有坡度/丘陵/湖床高度，走路不會下陷、不會被坡面破圖穿過 */
  if(Math.abs(e-GZ_PLANET.center.x)<175&&Math.abs(n-GZ_PLANET.center.z)<175){let lx=(e-GZ_PLANET.center.x)/GZ_PLANET.scale,ly=-(n-GZ_PLANET.center.z)/GZ_PLANET.scale;return gzNasaRaw(lx,ly)*GZ_PLANET.scale+GZ_PLANET.height}
- if(Math.abs(e-GZ_PLAIN.cx)<200&&Math.abs(n-GZ_PLAIN.cz)<200){let lx=(e-GZ_PLAIN.cx)/GZ_PLAIN.scale,ly=-(n-GZ_PLAIN.cz)/GZ_PLAIN.scale;return gzPlainRaw(lx,ly)*GZ_PLAIN.yScale+GZ_PLAIN.yOff}
- if(Math.abs(e-GZ_SNOW.cx)<200&&Math.abs(n-GZ_SNOW.cz)<200){let lx=(e-GZ_SNOW.cx)/GZ_SNOW.scale,ly=-(n-GZ_SNOW.cz)/GZ_SNOW.scale;return gzSnowRaw(lx,ly)*0.5-4}
- let base=gzPtBase(e,n);
- if(Math.abs(e)>310||Math.abs(n)>310)return base;
- if(e>-202&&e<-130&&n>90&&n<146)return 0.25; /* 水晶大教堂廣場/室內平坦（西南） */
- if(Math.hypot(e-GZ_101.x,n-GZ_101.z)<26)return 0.25; /* 台北101廣場平坦 */
- let r=Math.hypot(e,n);
- if(r<106)return base;
- let th=gzTerrainRaw(e,-n)*0.55-3.2;
- let t=gzSmooth(106,150,r);
- let h=base+(th-base)*t;
-  /* v29 101大道/教堂支線/正門前廣場平坦走廊：高度0.25與廣場一致，邊緣平滑接回地形，不跳台階不陷地 */
-  let gzSegD=(ax,az,bx,bz)=>{let vx=bx-ax,vz=bz-az,tt=Math.max(0,Math.min(1,((e-ax)*vx+(n-az)*vz)/(vx*vx+vz*vz)));return Math.hypot(e-(ax+vx*tt),n-(az+vz*tt))};
-  let gzRoadD=Math.min(gzSegD(-76,76,GZ_101.plazaX,GZ_101.plazaZ),gzSegD(-85.5,109.5,-137,118));
-  let gzFs=(e-GZ_101.x)*GZ_101.frontX+(n-GZ_101.z)*GZ_101.frontZ,gzFl=-(e-GZ_101.x)*GZ_101.frontZ+(n-GZ_101.z)*GZ_101.frontX;
-  if(gzFs>6&&gzFs<36&&Math.abs(gzFl)<32)gzRoadD=Math.min(gzRoadD,Math.max(0,Math.max(gzFs-30,Math.abs(gzFl)-26)));
-  if(gzRoadD<14){let gzT=gzSmooth(7,14,gzRoadD);return 0.25+(Math.max(h,-2.6)-0.25)*gzT}
- if(e<-60&&e>-150&&n>60&&n<195)return Math.max(base,0.2); /* 西南地標區不被地形覆蓋 */
- return Math.max(h,-2.6);
+ if(window.__gz101Floor&&Math.hypot(e-GZ_101.x,n-GZ_101.z)<14)return window.__gz101Floor;
+ if(e>-202&&e<-130&&n>90&&n<146)return 0.25; /* 水晶大教堂廣場/室內平坦台面 */
+ if(Math.hypot(e-GZ_101.x,n-GZ_101.z)<26)return 0.25; /* 台北101廣場平坦台面 */
+ if(Math.hypot(e-GZ_BB_PLANET.center.x,n-GZ_BB_PLANET.center.z)<GZ_BB_PLANET.radius+1.5)return GZ_BB_PLANET.height;
+ if(Math.hypot(e-GZ_RACE_PLANET.center.x,n-GZ_RACE_PLANET.center.z)<GZ_RACE_PLANET.radius+2)return GZ_RACE_PLANET.height;
+ return 0.05;
 }
 function gzPtBase(e,n){if(window.__gz101Floor&&Math.hypot(e-GZ_101.x,n-GZ_101.z)<14)return window.__gz101Floor;let caDx=e-GZ_CA_PLANET.center.x,caDz=n-GZ_CA_PLANET.center.z;if(Math.hypot(caDx,caDz)<GZ_CA_PLANET.radius+8){let h=GZ_CA_PLANET.height;if(Math.abs(caDx-52)<4.6&&caDz>70&&caDz<170)return h+2.45;if(caDz>72)h+=Math.max(-4.5,(72-caDz)*0.055);else if(caDz<-130){let t=Math.min(1,(-130-caDz)/70);h+=Math.pow(t,1.3)*26}return h}
 if(Math.hypot(e-GZ_BB_PLANET.center.x,n-GZ_BB_PLANET.center.z)<GZ_BB_PLANET.radius+1.5)return GZ_BB_PLANET.height;
@@ -5666,7 +5655,7 @@ let gzM=new j(gzGeo,new Qe({color:gzI%3?"#5f7484":"#6d8272",roughness:1,flatShad
 gzM.position.set(Math.cos(gzA)*gzR,gzH/2-4,Math.sin(gzA)*gzR);gzMounts.add(gzM);
 let gzCap=new j(new Ut(gzRad*0.30,gzH*0.30,42,3),new Qe({color:"#f4f9ff",roughness:0.9,flatShading:!0}));
 gzCap.position.set(gzM.position.x,gzH-4-gzH*0.17,gzM.position.z);gzMounts.add(gzCap)}
-gzMounts.userData.gzCullRadius=100000;n.add(gzMounts)}
+gzMounts.visible=!1;gzMounts.userData.gzCullRadius=100000;n.add(gzMounts)} /* v40 全平地：遠山背景移除，不留坡面破圖 */
 /* 合併城市 v12：夢幻城市+星光舞台放主城中心（懶載入、失敗保留原主城不黑屏、不進距離剔除） */
 this.gzMergedCity=null;this.gzMergedCityLoaded=!1;
 try{this.cb.onToast("🏙 主城城市載入中（完整畫質）…")}catch(e){}
@@ -5739,6 +5728,12 @@ setTimeout(()=>{window.gzAssetBuffer("assets/buildings/terrain_grassland.glb").t
     o.frustumCulled=!1;
     if(o.isMesh){o.castShadow=!0;o.receiveShadow=!0;
       let geo=o.geometry,pos=geo.attributes.position,idx=geo.index;
+      /* v40 全平地：每個頂點扣掉原地形高度 gzTerrainRaw(x,-z)，地面攤平到同一水平面，
+         樹草岩石建築道具保留自身形狀貼平地，不再有山坡湖床破圖/陷地；水面與蓮葉直接貼平地 */
+      if(pos){let gzFlatWater=(o.name==="Terrain_Water_Surface"||o.name==="Veg_Lily_Pad");
+        for(let gzV=0;gzV<pos.count;gzV++){let gzX=pos.getX(gzV),gzZ=pos.getZ(gzV);
+          pos.setY(gzV,gzFlatWater?0.04:pos.getY(gzV)-gzTerrainRaw(gzX,-gzZ));}
+        pos.needsUpdate=!0;geo.computeVertexNormals();geo.computeBoundingSphere();}
       if(pos&&idx){
         let keep=[];
         for(let f=0;f<idx.count;f+=3){
@@ -5761,9 +5756,9 @@ setTimeout(()=>{window.gzAssetBuffer("assets/buildings/terrain_grassland.glb").t
       }
     }
   });
-  g.position.set(0,-3.2,0);g.scale.set(1,0.55,1);g.userData.gzCullRadius=100000;
+  g.position.set(0,0.05,0);g.scale.set(1,0.55,1);g.userData.gzCullRadius=100000; /* v40 平地地面與 Pt=0.05 同高 */
   n.add(g);this.gzTerrain=g;
-  try{this.cb.onToast("野外地形載入完成！城市外有草原、湖泊、溪流與小坡可爬。")}catch(e){}
+  try{this.cb.onToast("野外地形載入完成！主世界全平地，草原樹木貼平地，走路不會下陷。")}catch(e){}
 }).catch((err)=>{try{console.warn("terrain load failed",err)}catch(e){}})},2000);
 /* v38 雪地區/東北平原傳送陣招牌道路已移除，不留斷頭路 */
 this.gzLoadSnow=()=>{};
