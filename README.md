@@ -233,3 +233,8 @@ CC0 法律文字：https://creativecommons.org/publicdomain/zero/1.0/
 - 批量加入 Quaternius Ultimate Modular Men/Women（CC0，https://quaternius.com/ ，經 Poly Pizza 鏡像下載）人形 NPC：農夫、龐克、海灘、工人、西裝、休閒、冒險者、女巫、正裝等 14 種模型，男女都有，每種 2 種配色共 28 隻不同路人（身高、速度、車道、配色不同）。
 - NPC 沿十字主幹、內環與外環道路走路（Walk 骨架動畫），進遊戲後依序懶載入，遠離玩家自動隱藏省效能。
 - 模型只保留 Walk/Idle_Neutral 動畫瘦身，資產在 `assets/npcs/`。
+
+
+## 字體 / Font
+
+- 遊戲內全部字體：Fusion Pixel Font（縫合像素字體）12px proportional zh-TW，SIL Open Font License 1.1，來源 https://github.com/TakWolf/fusion-pixel-font ，授權檔 `assets/fonts/OFL.txt`。

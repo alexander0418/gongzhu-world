@@ -349,13 +349,13 @@ function drawMap(cv,view,detail){
   ctx.fillStyle="rgba(255,95,126,.25)";ctx.strokeStyle="#ff5f7e";ctx.lineWidth=2.5;
   ctx.beginPath();ctx.arc(mx(520),mz(452.8),13.4*sc,0,7);ctx.fill();ctx.stroke();
   ctx.fillStyle="#ffd166";ctx.beginPath();ctx.arc(mx(520),mz(452.8),detail?11:8,0,7);ctx.fill();
-  ctx.font="900 "+(detail?14:11)+"px system-ui";ctx.textAlign="center";ctx.fillText("👑",mx(520),mz(452.8)+5);
-  if(detail){ctx.fillStyle="#fff";ctx.font="900 15px system-ui";
+  ctx.font="900 "+(detail?14:11)+"px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif";ctx.textAlign="center";ctx.fillText("👑",mx(520),mz(452.8)+5);
+  if(detail){ctx.fillStyle="#fff";ctx.font="900 15px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif";
    ctx.fillText("Boss競技場・金環召喚（"+Math.round(Math.hypot(pp.x-520,pp.z-452.8))+"m）",mx(520),mz(452.8)-24);}
   ctx.fillStyle="#37c8ff";ctx.beginPath();ctx.arc(mx(520),mz(542.4),detail?10:7,0,7);ctx.fill();
-  ctx.font="900 "+(detail?13:10)+"px system-ui";ctx.fillText("🏠",mx(520),mz(542.4)+4);
-  if(detail){ctx.fillStyle="#fff";ctx.font="900 14px system-ui";ctx.fillText("NASA基地・藍環回主城",mx(520),mz(542.4)+30);
-   ctx.fillStyle="#7ee7ff";ctx.font="900 17px system-ui";ctx.fillText("🪐 NASA 進階星球",cx2,26);}
+  ctx.font="900 "+(detail?13:10)+"px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif";ctx.fillText("🏠",mx(520),mz(542.4)+4);
+  if(detail){ctx.fillStyle="#fff";ctx.font="900 14px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif";ctx.fillText("NASA基地・藍環回主城",mx(520),mz(542.4)+30);
+   ctx.fillStyle="#7ee7ff";ctx.font="900 17px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif";ctx.fillText("🪐 NASA 進階星球",cx2,26);}
   var ang2=window.__gzMapAngle||0;
   ctx.save();ctx.translate(mx(pp.x),mz(pp.z));ctx.rotate(ang2);
   ctx.fillStyle="#ff2f92";ctx.strokeStyle="#fff";ctx.lineWidth=2;
@@ -379,25 +379,25 @@ function drawMap(cv,view,detail){
  BOSS.forEach(function(b,i){
    ctx.fillStyle="#241447";ctx.strokeStyle="#ffd166";ctx.lineWidth=1.6;
    ctx.beginPath();ctx.arc(px(b[0]),pz(b[1]),detail?7.5:5,0,7);ctx.fill();ctx.stroke();
-   if(detail){ctx.fillStyle="#ffd166";ctx.font="900 8.5px system-ui";ctx.textAlign="center";ctx.fillText("R"+(i+1),px(b[0]),pz(b[1])+3)}
+   if(detail){ctx.fillStyle="#ffd166";ctx.font="900 8.5px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif";ctx.textAlign="center";ctx.fillText("R"+(i+1),px(b[0]),pz(b[1])+3)}
  });
  var nav=window.__gzNavTarget||null;
  if(nav){var p0=window.__gzPlayerPos||{x:0,z:14};
    ctx.strokeStyle="#ff2f92";ctx.lineWidth=detail?3.5:3;ctx.setLineDash([10,7]);ctx.lineCap="round";
    ctx.beginPath();ctx.moveTo(px(p0.x),pz(p0.z));ctx.lineTo(px(nav.x),pz(nav.z));ctx.stroke();ctx.setLineDash([]);
    ctx.strokeStyle="#ff2f92";ctx.lineWidth=3;ctx.beginPath();ctx.arc(px(nav.x),pz(nav.z),detail?15:12,0,7);ctx.stroke();
-   if(detail){ctx.font="900 12px system-ui";ctx.fillStyle="#fff";ctx.shadowColor="#c2186b";ctx.shadowBlur=5;ctx.textAlign="center";
+   if(detail){ctx.font="900 12px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif";ctx.fillStyle="#fff";ctx.shadowColor="#c2186b";ctx.shadowBlur=5;ctx.textAlign="center";
      ctx.fillText("導航・"+nav.name+" "+Math.round(Math.hypot(p0.x-nav.x,p0.z-nav.z))+"m",(px(p0.x)+px(nav.x))/2,(pz(p0.z)+pz(nav.z))/2-10);ctx.shadowBlur=0}}
  LANDMARKS.forEach(function(l){
    var x=px(l.x),y=pz(l.z),sel=nav&&nav.id===l.id;
    ctx.fillStyle=l.color;ctx.strokeStyle=sel?"#ff2f92":"#fff";ctx.lineWidth=sel?3:2;
    ctx.beginPath();ctx.arc(x,y,detail?11:9,0,7);ctx.fill();ctx.stroke();
-   ctx.font="900 "+(detail?11:10)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.font="900 "+(detail?11:10)+"px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
    ctx.fillText(l.icon,x,y+0.5);
-   if(detail){var lx=x+(l.lx||0),ly=y+(l.ly||21);ctx.font="900 11.5px system-ui";ctx.fillStyle="#fff";ctx.shadowColor="#000";ctx.shadowBlur=4;
+   if(detail){var lx=x+(l.lx||0),ly=y+(l.ly||21);ctx.font="900 11.5px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif";ctx.fillStyle="#fff";ctx.shadowColor="#000";ctx.shadowBlur=4;
      ctx.fillText(l.label,lx,ly);
      var pp2=window.__gzPlayerPos||{x:0,z:14};
-     ctx.font="700 10px system-ui";ctx.fillStyle="#ffe9f4";ctx.fillText(Math.round(Math.hypot(pp2.x-l.x,pp2.z-l.z))+"m",lx,ly+((l.ly||21)<0?-13:13));ctx.shadowBlur=0}
+     ctx.font="700 10px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif";ctx.fillStyle="#ffe9f4";ctx.fillText(Math.round(Math.hypot(pp2.x-l.x,pp2.z-l.z))+"m",lx,ly+((l.ly||21)<0?-13:13));ctx.shadowBlur=0}
  });
  var p=window.__gzPlayerPos||{x:0,z:14};
  var ang=window.__gzMapAngle||0;
@@ -406,7 +406,7 @@ function drawMap(cv,view,detail){
  ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(6.5,7.5);ctx.lineTo(0,3.5);ctx.lineTo(-6.5,7.5);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.restore();
  ctx.restore();ctx.strokeStyle="#f6c453";ctx.lineWidth=detail?5:4;ctx.beginPath();ctx.arc(W/2,H/2,Math.min(W,H)/2-3,0,7);ctx.stroke();
- ctx.fillStyle="#ffd166";ctx.font="900 "+(detail?15:13)+"px system-ui";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=4;ctx.fillText("N",W/2,detail?22:18);ctx.shadowBlur=0;
+ ctx.fillStyle="#ffd166";ctx.font="900 "+(detail?15:13)+"px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif";ctx.textAlign="center";ctx.shadowColor="#000";ctx.shadowBlur=4;ctx.fillText("N",W/2,detail?22:18);ctx.shadowBlur=0;
 }
 var lastPos=null;
 setInterval(function(){
@@ -422,7 +422,7 @@ function init(){
  "#gz-minimap{position:fixed;top:calc(env(safe-area-inset-top,0px) + 68px);right:calc(env(safe-area-inset-right,0px) + 12px);width:118px;height:118px;border-radius:50%;overflow:hidden;z-index:30;"+
  "border:3px solid rgba(246,196,83,.9);box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 0 0 2px rgba(10,14,28,.8);cursor:pointer;background:#223}"+
  "#gz-minimap canvas{width:100%;height:100%;display:block;filter:none}"+
- "#gz-minimap .gz-north{position:absolute;top:4px;left:50%;transform:translateX(-50%);color:#ffd166;font:900 12px system-ui;text-shadow:0 1px 4px #000}"+
+ "#gz-minimap .gz-north{position:absolute;top:4px;left:50%;transform:translateX(-50%);color:#ffd166;font:900 12px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif;text-shadow:0 1px 4px #000}"+
  "@media(orientation:landscape) and (max-height:520px){#gz-minimap{width:84px;height:84px;top:calc(env(safe-area-inset-top,0px) + 58px)}}"+"@media(max-width:560px){#gz-minimap{width:104px;height:104px}}";
  document.head.appendChild(st);
  var mini=document.createElement("div");mini.id="gz-minimap";mini.title="開啟大地圖";
@@ -522,8 +522,8 @@ var st=document.createElement("style");st.id="gz-v30-luxury";
 st.textContent=[
 "@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&display=swap');",
 ":root{--gz-gold:#c9a45c;--gz-gold-hi:#f0d99a;--gz-silver:#d8dde6;--gz-ink:#12101c}",
-"[data-generated-space-root],body{font-family:'Noto Serif TC','Songti TC','PMingLiU','MingLiU','STSong',serif}",
-"button,input,select,textarea,h1,h2,h3,h4{font-family:'Noto Serif TC','Songti TC','PMingLiU','MingLiU','STSong',serif!important;letter-spacing:.05em}",
+"[data-generated-space-root],body{font-family:'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif}",
+"button,input,select,textarea,h1,h2,h3,h4{font-family:'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif!important;letter-spacing:.05em}",
 "h2,h3{color:var(--gz-gold-hi)!important;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 14px rgba(201,164,92,.25)}",
 ".gz-lux-sub{font-size:12px;font-weight:700;letter-spacing:.62em;text-indent:.62em;color:var(--gz-silver);text-shadow:0 1px 6px rgba(0,0,0,.9)}",
 ".gz-lux-title{margin-top:6px;font-size:58px;line-height:1.15;font-weight:900;letter-spacing:.16em;text-indent:.16em;background:linear-gradient(180deg,#fffbe9 0%,#f6e3ac 30%,#c9a45c 52%,#8a6420 62%,#f3d98b 82%,#a97e35 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.9)) drop-shadow(0 6px 22px rgba(201,164,92,.35))}",
@@ -712,7 +712,7 @@ function init(){
   var b=document.createElement("button");b.id="gz-lang-btn";b.type="button";
   b.textContent=lang==="en"?"中文":"EN";
   b.setAttribute("aria-label","Language / 語言");
-  b.style.cssText="position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:99998;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,215,130,.8);background:rgba(20,16,50,.82);color:#ffe9b0;font:700 13px system-ui,sans-serif;cursor:pointer";
+  b.style.cssText="position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:99998;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,215,130,.8);background:rgba(20,16,50,.82);color:#ffe9b0;font:700 13px 'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif;cursor:pointer";
   b.onclick=function(){
     lang=lang==="en"?"zh":"en";
     try{localStorage.setItem("gz-lang",lang);}catch(e){}
@@ -736,7 +736,7 @@ function overlay(pct,txt){
   var el=document.getElementById("gz-load-gate");
   if(!el){
     el=document.createElement("div");el.id="gz-load-gate";
-    el.style.cssText="position:fixed;inset:0;z-index:99997;background:linear-gradient(180deg,#1a1040,#14082e);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;text-align:center;padding:24px";
+    el.style.cssText="position:fixed;inset:0;z-index:99997;background:linear-gradient(180deg,#1a1040,#14082e);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Fusion Pixel 12px Prop zh-TW','Fusion Pixel','Noto Sans TC','Microsoft JhengHei',sans-serif;text-align:center;padding:24px";
     el.innerHTML='<div style="font-size:28px;font-weight:900;letter-spacing:.2em">星光世界</div><div id="gz-gate-txt" style="margin:18px 0 10px;opacity:.9"></div><div style="width:min(86vw,380px);height:14px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden"><div id="gz-gate-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#ff6fb5,#8b5cf6);transition:width .3s"></div></div><div id="gz-gate-pct" style="margin-top:10px;font-weight:800"></div>';
     document.body.appendChild(el);
   }
