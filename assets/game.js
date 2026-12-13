@@ -7110,7 +7110,7 @@ gzUpdateClock(){
      this.gzWorshipFxAt=this.time;
      try{this.fx.pillar(new A(-191,2,118),"#9fdcff",2.2,16,1.4,0.5)}catch(e){}
    }
-   if(this.playerPos.x>-205&&this.playerPos.x<-140&&Math.abs(this.playerPos.z-118)<34)this.heal(28);
+   if(this.playerPos.x>-205&&this.playerPos.x<-140&&Math.abs(this.playerPos.z-118)<34&&(!this.gzWorshipHealAt||this.time-this.gzWorshipHealAt>1)){this.gzWorshipHealAt=this.time;this.heal(28)}
  }
  /* 日夜光影（只在主世界，星球/賽道維持原氛圍） */
  if(this.storyMode||this.raceMode||this.californiaMode||this.basketballMode)return;
