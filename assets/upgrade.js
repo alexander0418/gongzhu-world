@@ -611,3 +611,50 @@ waitPlaying().then(function(){
   idle(function(){window.gzAssetBuffer("assets/bgm/symphony.mp3").catch(function(){});});
 });
 })();
+
+/* v48 中英文切換：DOM 文字字典翻譯，選擇記住 */
+(function(){
+"use strict";
+if(window.__gzI18n)return;window.__gzI18n=1;
+var DICT={
+"宮主世界":"Gongzhu World","選單":"Menu","角色":"Characters","武器":"Weapons","裝備":"Gear","翅膀":"Wings","圖鑑":"Codex","抽卡":"Gacha","商店":"Shop","地圖":"Map","任務":"Quests","任務清單":"Quest List","主線劇情":"Main Story","傳送":"Teleport","車庫":"Garage","技能":"Skill","角色技":"Character Skill","大招":"Ultimate","攻擊":"Attack","翻滾":"Roll","跳・滑翔":"Jump / Glide","跳躍":"Jump","滑翔":"Glide","設定":"Settings","畫質":"Graphics","高":"High","中":"Medium","低":"Low","音樂":"Music","音效":"SFX","關閉":"Close","確認":"Confirm","取消":"Cancel","返回":"Back","開始遊戲":"Start Game","繼續遊戲":"Continue","新遊戲":"New Game","登入":"Log In","註冊":"Register","帳號":"Account","密碼":"Password","本地帳號":"Local Account","存檔":"Save","存檔碼":"Save Code","匯出":"Export","匯入":"Import","複製":"Copy","已擁有":"Owned","未擁有":"Not Owned","升級":"Level Up","突破":"Ascend","強化":"Enhance","裝備中":"Equipped","穿上":"Equip","卸下":"Unequip","購買":"Buy","金幣":"Gold","星幣":"Star Coins","抽卡券":"Gacha Tickets","免費":"Free","十連抽":"10x Pull","單抽":"1x Pull","保底":"Pity","限定":"Limited","常駐":"Standard","主城":"Main City","東側星光舞台":"East Starlight Stage","星光舞台":"Starlight Stage","中央廣場":"Central Plaza","水晶大教堂":"Crystal Cathedral","台北101":"Taipei 101","加州傳送陣":"California Portal","加州星球":"California Planet","傳送陣":"Portal","導航":"Navigate","清除導航":"Clear Navigation","你在這裡":"You are here","距離":"Distance","十國 Boss":"Ten Bosses","新手期":"Beginner","中高級":"Intermediate","進階期":"Advanced","炫耀期":"Master","滿級":"Max Level","等級":"Level","經驗":"EXP","生命":"HP","攻擊力":"ATK","防禦":"DEF","速度":"Speed","暴擊":"Crit","回復":"Heal","倒下了":"You Died","重生":"Respawn","勝利":"Victory","失敗":"Defeat","挑戰":"Challenge","進入":"Enter","離開":"Leave","對話":"Talk","聊天":"Chat","手機":"Phone","附近居民":"Residents","情報":"Info","筆記":"Notes","好感度":"Affinity","酒屋":"Tavern","攤販":"Stalls","溫泉":"Hot Spring","安全區":"Safe Zone","怪物":"Monsters","精英":"Elite","巨型":"Giant","一般":"Normal","星澪":"Mio","梓晴":"Ziqing","學院凜":"Rin","璃月":"Liyue","炎華":"Yanhua","霜音":"Shuangyin","雷音":"Leiyin","森羅":"Senluo","嵐緋":"Lanfei","海璃":"Haili","風鈴":"Fengling","櫻乃":"Yingnai","夢璃":"Mengli","陽葵":"Yangkui","鈴音":"Lingyin","初次冒險":"First Adventure","可領獎":"Reward Ready","領取":"Claim","已領取":"Claimed","進行中":"In Progress","已完成":"Completed","未解鎖":"Locked","解鎖":"Unlock","需要":"Requires","目前":"Current","選擇":"Select","切換":"Switch","出戰":"Deploy","隊伍":"Team","背包":"Bag","道具":"Items","素材":"Materials","套裝":"Set","效果":"Effect","介紹":"About","玩法":"How to Play","操作":"Controls","移動":"Move","視角":"Camera","全螢幕":"Fullscreen","請橫向遊玩":"Please rotate to landscape","先這樣玩":"Play anyway","橫向全螢幕開始":"Landscape Fullscreen","載入中":"Loading","請稍候":"Please wait","錯誤":"Error","成功":"Success","失敗了":"Failed","再試一次":"Try Again","投籃":"Shoot","上車":"Get In","下車":"Get Out","開車":"Drive","切歌":"Next Song","播放":"Play","暫停":"Pause","音量":"Volume","語言":"Language","中文":"Chinese","英文":"English"
+};
+var KEYS=Object.keys(DICT).sort(function(a,b){return b.length-a.length;});
+var lang="zh";try{lang=localStorage.getItem("gz-lang")||"zh";}catch(e){}
+function tr(t){if(lang!=="en"||!t)return t;var out=t;for(var i=0;i<KEYS.length;i++){if(out.indexOf(KEYS[i])>=0)out=out.split(KEYS[i]).join(DICT[KEYS[i]]);}return out;}
+var obs=null;
+function apply(){
+  if(obs)obs.disconnect();
+  try{
+    document.title=lang==="en"?"Gongzhu World":"宮主世界";
+    document.documentElement.lang=lang==="en"?"en":"zh-Hant";
+    if(lang==="en"){
+      var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+      var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+      nodes.forEach(function(n){if(n.parentElement&&n.parentElement.id==="gz-lang-btn")return;var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});
+      document.querySelectorAll("[placeholder],[title]").forEach(function(el){
+        if(el.placeholder)el.placeholder=tr(el.placeholder);
+        if(el.title)el.title=tr(el.title);
+      });
+    }
+  }catch(e){}
+  if(obs)obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+function init(){
+  var b=document.createElement("button");b.id="gz-lang-btn";b.type="button";
+  b.textContent=lang==="en"?"中文":"EN";
+  b.setAttribute("aria-label","Language / 語言");
+  b.style.cssText="position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:99998;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,215,130,.8);background:rgba(20,16,50,.82);color:#ffe9b0;font:700 13px system-ui,sans-serif;cursor:pointer";
+  b.onclick=function(){
+    lang=lang==="en"?"zh":"en";
+    try{localStorage.setItem("gz-lang",lang);}catch(e){}
+    b.textContent=lang==="en"?"中文":"EN";
+    if(lang==="zh"){location.reload();return;}
+    apply();
+  };
+  document.body.appendChild(b);
+  obs=new MutationObserver(function(){if(lang==="en")apply();});
+  apply();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
