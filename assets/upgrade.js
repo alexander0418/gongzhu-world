@@ -767,5 +767,5 @@ document.addEventListener("click",function(ev){
 },true);
 })();
 
-/* v63 通關魔王夜星王可操控：版本徽章 */
-(function(){"use strict";function init(){if(document.getElementById("gz-v63-badge"))return;var b=document.createElement("div");b.id="gz-v63-badge";b.textContent="v63";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99996;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:999px;pointer-events:none;opacity:.9";document.body.appendChild(b);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
+/* v64 長條範圍攻擊夜星王可操控：版本徽章 */
+(function(){"use strict";function init(){if(document.getElementById("gz-v64-badge"))return;var b=document.createElement("div");b.id="gz-v64-badge";b.textContent="v64";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99996;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:999px;pointer-events:none;opacity:.9";document.body.appendChild(b);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
