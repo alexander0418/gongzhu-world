@@ -791,5 +791,5 @@ document.addEventListener("click",function(ev){
 },true);
 })();
 
-/* v71 雪地+東北大版全平地：版本徽章 */
-(function(){"use strict";function init(){if(document.getElementById("gz-v71-badge"))return;var b=document.createElement("div");b.id="gz-v71-badge";b.textContent="v71";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99996;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:999px;pointer-events:none;opacity:.9";document.body.appendChild(b);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
+/* v72 雪地/東北活動：版本徽章 */
+(function(){"use strict";function init(){if(document.getElementById("gz-v72-badge"))return;var b=document.createElement("div");b.id="gz-v72-badge";b.textContent="v72";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99996;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:999px;pointer-events:none;opacity:.9";document.body.appendChild(b);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
