@@ -582,16 +582,20 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
 "use strict";
 if(window.__gzLoaderV35)return;window.__gzLoaderV35=1;
-var COUNTS={"assets/buildings/merged_city.glb":8,"assets/buildings/crystal_cathedral.glb":8,"assets/buildings/terrain_grassland.glb":16,"assets/buildings/planet20_nasa.glb":64,"assets/intro.mp4":16,"assets/boss_unlock.mp4":8,"assets/wings/wing_seraph.glb":4};
+var COUNTS={"assets/buildings/merged_city.glb":8,"assets/buildings/crystal_cathedral.glb":8,"assets/buildings/terrain_grassland.glb":16,"assets/buildings/planet20_nasa.glb":64,"assets/intro.mp4":16,"assets/boss_unlock.mp4":8,"assets/wings/wing_seraph.glb":4,"assets/buildings/california.glb":16}; /* v70 修加州載入：舊版漏 california 分段數，覆蓋 game.js 載入器後抓單檔 404 一直失敗 */
 var CACHE="gz-assets-v35";
 var mem=new Map(),urlMem=new Map(),chain=Promise.resolve();
 function yieldMain(){return new Promise(function(r){setTimeout(r,0);});}
 function cacheOpen(){if(!("caches" in window))return Promise.resolve(null);return caches.open(CACHE).catch(function(){return null;});}
 if("caches" in window&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf("gz-assets-")===0&&k!==CACHE)caches.delete(k);});}).catch(function(){});}
-async function fetchCached(url){
+async function fetchCached(url,reload){
   var c=await cacheOpen();
-  if(c){try{var hit=await c.match(url);if(hit)return hit;}catch(e){}}
-  var res=await fetch(url);
+  if(c&&!reload){try{var hit=await c.match(url);if(hit)return hit;}catch(e){}}
+  var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var tm=ctl?setTimeout(function(){ctl.abort();},90000):null;
+  var res;
+  try{res=await fetch(url,Object.assign(ctl?{signal:ctl.signal}:{},reload?{cache:"reload"}:{}));}
+  finally{if(tm)clearTimeout(tm);}
   if(res.ok&&c){try{await c.put(url,res.clone());}catch(e){}}
   return res;
 }
@@ -615,10 +619,28 @@ async function fetchAsset(path){
   if(c){try{var hit=await c.match(decodedKey);if(hit)return await hit.arrayBuffer();}catch(e){}}
   var buf,n=COUNTS[path];
   if(n){
-    var parts=new Array(n),idx=0;
-    async function worker(){while(idx<n){var i=idx++;var r=await fetchCached(path+".part"+(i+1)+".b64.txt");if(!r.ok)throw new Error("asset part "+path+" "+(i+1));parts[i]=await r.text();}}
-    await Promise.all(Array.from({length:Math.min(4,n)},worker));
-    buf=await decodeParts(parts);
+    var parts=new Array(n),idx=0,doneParts=0;
+    async function worker(){while(idx<n){var i=idx++,lastErr=null;
+      for(var attempt=0;attempt<6&&parts[i]==null;attempt++){
+        try{var r=await fetchCached(path+".part"+(i+1)+".b64.txt",attempt>0);
+          if(!r.ok)throw new Error("asset part "+path+" "+(i+1)+" http "+r.status);
+          var txt=(await r.text()).trim();
+          if(txt.length<1000||txt[0]==="<")throw new Error("asset part "+path+" "+(i+1)+" bad "+txt.length);
+          parts[i]=txt;
+        }catch(err){lastErr=err;await new Promise(function(res){setTimeout(res,800*(attempt+1));});}
+      }
+      if(parts[i]==null)throw lastErr||new Error("asset part "+path+" "+(i+1));
+      doneParts++;try{if(window.__gzOnAssetProgress)window.__gzOnAssetProgress(path,doneParts/n);}catch(e){}
+    }}
+    try{
+      await Promise.all(Array.from({length:Math.min(path.indexOf("california")>=0?2:4,n)},worker));
+      buf=await decodeParts(parts);
+    }catch(partsErr){
+      /* v70 備援：分段全失敗時抓雲端版複製過來的單檔 california.glb.b64.txt */
+      var fb=await fetchCached(path+".b64.txt",true);
+      if(!fb.ok)throw partsErr;
+      buf=await decodeParts([await fb.text()]);
+    }
   }else{
     var order=location.hostname.endsWith("github.io")?[path+".b64.txt",path]:[path,path+".b64.txt"],done=false;
     for(var oi=0;oi<order.length&&!done;oi++){
@@ -768,4 +790,4 @@ document.addEventListener("click",function(ev){
 })();
 
 /* v65 相機卡牆/面板暫停/仇恨血條/UI不重疊：版本徽章 */
-(function(){"use strict";function init(){if(document.getElementById("gz-v69-badge"))return;var b=document.createElement("div");b.id="gz-v69-badge";b.textContent="v69";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99996;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:999px;pointer-events:none;opacity:.9";document.body.appendChild(b);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
+(function(){"use strict";function init(){if(document.getElementById("gz-v70-badge"))return;var b=document.createElement("div");b.id="gz-v70-badge";b.textContent="v70";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99996;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:999px;pointer-events:none;opacity:.9";document.body.appendChild(b);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
